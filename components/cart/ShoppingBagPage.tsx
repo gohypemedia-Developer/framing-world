@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Minus, Plus, ChevronDown, ShoppingBag, Tag, ArrowRight, Trash2 } from "lucide-react"
 import { useState } from "react"
 
-import { useCart, type CartItem } from "@/lib/cart-context"
+import { cartLineNotes, useCart, type CartItem } from "@/lib/cart-context"
 import { trendingProducts } from "@/components/product/productData"
 import { usePageContent } from "@/lib/site-content-context"
 
@@ -168,6 +168,9 @@ function CartItemRow({ item }: { item: CartItem }) {
                 Option: <span className="text-black">{item.size}</span>
               </p>
             )}
+            {cartLineNotes(item).map((note) => (
+              <p key={note}>{note}</p>
+            ))}
           </div>
 
           {/* Delivery perk / badge */}

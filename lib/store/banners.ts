@@ -147,7 +147,7 @@ export const HOME_BANNERS: HomeBanners = {
       desktopImageUrl: "/images/catalog/glass-printig/01.jpg",
       mobileImageUrl: null,
       ctaText: null,
-      ctaLink: "/products/glass-printig",
+      ctaLink: "/products/acrylic-prints",
       position: 1,
     },
     {

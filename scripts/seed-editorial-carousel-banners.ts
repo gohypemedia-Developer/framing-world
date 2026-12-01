@@ -21,7 +21,7 @@ async function main() {
 
   const editorial = [
     { title: "Gallery-wrapped canvas print by Framing World", image: "/images/catalog/canvas-printing/01.jpg", link: "/products/canvas-printing" },
-    { title: "Acrylic photo print with a steel stand-off", image: "/images/catalog/glass-printig/01.jpg", link: "/products/glass-printig" },
+    { title: "Acrylic photo print with a steel stand-off", image: "/images/catalog/glass-printig/01.jpg", link: "/products/acrylic-prints" },
     { title: "Framed fine art prints arranged on a picture ledge", image: "/images/home/hero-3.webp", link: "/collections/best-selling-frames" },
   ]
 

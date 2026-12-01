@@ -2,6 +2,59 @@
 import Link from "next/link"
 import { useState } from "react"
 
+import { youTubeId, type ProcessVideo } from "@/lib/framing-process"
+
+function VideoPlayer({ video }: { video: ProcessVideo }) {
+  const id = youTubeId(video.url)
+  if (id) {
+    return (
+      <iframe
+        key={id}
+        src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0`}
+        title={video.title}
+        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        loading="lazy"
+        className="aspect-video w-full border-0 bg-black"
+      />
+    )
+  }
+  return <video key={video.url} src={video.url} controls playsInline preload="metadata" className="aspect-video w-full bg-black" aria-label={video.title} />
+}
+
+/** The studio's process videos: one player plus a list to switch between them. */
+function ProcessVideos({ videos }: { videos: ProcessVideo[] }) {
+  const [active, setActive] = useState(0)
+  const video = videos[Math.min(active, videos.length - 1)]
+  return (
+    <div className={`mt-10 grid gap-6 ${videos.length > 1 ? "lg:grid-cols-[2fr_1fr]" : ""}`}>
+      <figure>
+        <VideoPlayer video={video} />
+        <figcaption className="mt-3">
+          <span className="text-lg">{video.title}</span>
+          {video.caption ? <span className="mt-1 block text-base text-white/70">{video.caption}</span> : null}
+        </figcaption>
+      </figure>
+      {videos.length > 1 ? (
+        <ol className="space-y-2" aria-label="Process videos">
+          {videos.map((item, index) => (
+            <li key={`${item.url}-${index}`}>
+              <button
+                type="button"
+                aria-pressed={index === active}
+                onClick={() => setActive(index)}
+                className={`flex w-full items-baseline gap-3 border px-4 py-3 text-left text-base transition-colors ${index === active ? "border-white bg-white text-[#172e2b]" : "border-white/25 hover:bg-white/10"}`}
+              >
+                <span className="text-sm opacity-60">{String(index + 1).padStart(2, "0")}</span>
+                {item.title}
+              </button>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </div>
+  )
+}
+
 const steps = [
   ["Consultation", "We discuss your artwork, its setting and how you want to display it."],
   ["Artwork selection", "Choose your photograph, print or original artwork and confirm its dimensions."],
@@ -14,12 +67,13 @@ const steps = [
   ["Professional packing", "Protective wrapping and edge protection prepare the piece for travel."],
   ["Final dispatch", "Your finished piece is packed and handed over for delivery."],
 ]
-export function FramingProcess({ full = false }: { full?: boolean }) {
+export function FramingProcess({ full = false, videos = [] }: { full?: boolean; videos?: ProcessVideo[] }) {
   const [step, setStep] = useState(0)
   return <section className="bg-[#172e2b] px-5 py-16 text-white sm:px-10 lg:py-24" aria-label="Process of framing">
     <div className="mx-auto max-w-7xl">
       <p className="text-sm uppercase tracking-widest text-white/65">Inside the studio</p>
       {full ? <h1 className="type-title mt-4">The art of framing</h1> : <h2 className="type-title mt-4">The art of framing</h2>}
+      {videos.length > 0 ? <ProcessVideos videos={videos} /> : null}
       <div className="mt-10 grid gap-10 lg:grid-cols-2">
         <div className="relative flex min-h-80 items-center justify-center overflow-hidden bg-[#203e39]" aria-label="Six framing layers: frame, glazing, artwork, mount, back mount and back board">
           {["Back Board", "Back Mount", "Mount", "Artwork", "Glazing (Glass)", "Frame"].map((label, i) => <div key={label} className="absolute flex h-40 w-48 items-center justify-center border text-sm transition-transform duration-700 motion-reduce:transition-none" style={{ transform: `translate(${(i - 2.5) * (step === 6 ? 8 : 16)}px, ${(i - 2.5) * (step === 6 ? -6 : -20)}px)`, background: i === 5 ? "transparent" : i === 4 ? "rgba(220,240,240,.2)" : ["#71624c", "#d0c4aa", "#f4ecda", "#476d60"][i], borderWidth: i === 5 ? 12 : 1, borderColor: i === 5 ? "#b69562" : "rgba(255,255,255,.4)", color: i === 2 || i === 1 ? "#222" : "white" }}><span className="absolute -right-24 top-1 whitespace-nowrap text-xs text-white">{label}</span></div>)}

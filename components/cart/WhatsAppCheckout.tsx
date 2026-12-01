@@ -4,7 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useState } from "react"
 
-import { useCart } from "@/lib/cart-context"
+import { cartLineNotes, useCart } from "@/lib/cart-context"
 import { validatePhoneNumber, validatePinCode } from "@/lib/validations/checkout"
 
 /** Number that receives orders. */
@@ -82,7 +82,10 @@ export function WhatsAppCheckout() {
       "",
       ...cart.map(
         (item, index) =>
-          `${index + 1}. ${item.title}${item.size ? ` (${item.size})` : ""} x ${item.quantity} = ${formatRupees(priceValue(item.price) * item.quantity)}`,
+          [
+            `${index + 1}. ${item.title}${item.size ? ` (${item.size})` : ""} x ${item.quantity} = ${formatRupees(priceValue(item.price) * item.quantity)}`,
+            ...cartLineNotes(item).map((note) => `   ${note}`),
+          ].join("\n"),
       ),
       "",
       `Subtotal: ${formatRupees(subtotal)}`,
@@ -184,6 +187,9 @@ export function WhatsAppCheckout() {
                 <div className="min-w-0 flex-1 text-[14px]">
                   <p className="font-medium text-black">{item.title}</p>
                   {item.size ? <p className="mt-1 text-ink-600">{item.size}</p> : null}
+                  {cartLineNotes(item).map((note) => (
+                    <p key={note} className="mt-1 text-ink-600">{note}</p>
+                  ))}
                   <p className="mt-1 text-ink-600">Qty {item.quantity}</p>
                 </div>
                 <p className="text-[14px] text-black">{formatRupees(priceValue(item.price) * item.quantity)}</p>

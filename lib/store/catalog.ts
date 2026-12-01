@@ -10,6 +10,7 @@ import {
   type OptionGroup,
   type VariantChoice,
 } from "@/lib/product-options"
+import { PRODUCT_SLUG_REDIRECTS } from "@/lib/product-slug-redirects"
 import { SYNONYM_MAP, damerauLevenshteinDistance } from "@/lib/search/fuzzy"
 import { DEFAULT_SITE_CONTENT } from "@/lib/site-content"
 import {
@@ -165,11 +166,19 @@ function textLines(text: string) {
   return text.split("\n").map((line) => line.trim()).filter(Boolean)
 }
 
+const LEGACY_SLUG_BY_NEW = new Map(Object.entries(PRODUCT_SLUG_REDIRECTS).map(([from, to]) => [to, from]))
+
 export async function getProductBySlug(slug: string): Promise<CatalogProductDetail | null> {
   try {
     const dbProduct = await dalGetProductBySlug(slug)
     if (dbProduct) {
       return dbProduct as unknown as CatalogProductDetail
+    }
+    // Renamed URL served before the slug migration has run on this database.
+    const legacySlug = LEGACY_SLUG_BY_NEW.get(slug)
+    const legacyProduct = legacySlug ? await dalGetProductBySlug(legacySlug) : null
+    if (legacyProduct) {
+      return { ...legacyProduct, slug } as unknown as CatalogProductDetail
     }
   } catch (error) {
     console.error("[catalog] DB getProductBySlug failed, using fallback:", error)

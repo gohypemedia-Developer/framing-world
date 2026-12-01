@@ -2,8 +2,15 @@ import "server-only"
 
 import { Prisma } from "@/generated/prisma/client"
 import { automaticDiscountFor, SHIPPING_METHODS } from "@/lib/checkout-rules"
+import {
+  calculateFraming,
+  customKindForProductId,
+  describeFraming,
+  framingTitle,
+} from "@/lib/custom-framing"
 import { markRecordingConverted } from "@/lib/server/analytics/recordings"
 import { getCurrentUser } from "@/lib/server/dal/auth"
+import { getFramingSettingsForCheckout } from "@/lib/server/dal/custom-framing"
 import { calculateGst } from "@/lib/server/dal/taxes"
 import { getPrisma } from "@/lib/server/db"
 import { clearUserCart, resolveCartLines } from "@/lib/server/services/cart"
@@ -224,6 +231,245 @@ export async function verifyPromoCode(
   }
 }
 
+/* ───────────────────────────── Line pricing ───────────────────────────── */
+
+/** One order line with its price and tax inputs resolved from the database. */
+type PricedLine = {
+  variantId: string | null
+  title: string
+  sku: string
+  quantity: number
+  unitPrice: number
+  /** Product-specific GST rate; null → the store default. */
+  taxRate: number | null
+  isTaxExempt: boolean
+  hsnCode: string | null
+  /** Artwork files and/or custom dimensions, stored on the order item. */
+  customization: Prisma.InputJsonValue | null
+}
+
+type PricedOrder = {
+  lines: PricedLine[]
+  /** Units wanted per variant, for the stock check and reservation. */
+  stock: Map<string, { quantity: number; available: number; label: string }>
+}
+
+/**
+ * Turns submitted cart lines into priced order lines. Catalogue prices come
+ * from the variant; custom mount boards and stretchers are re-priced from the
+ * studio's saved rates. Client-supplied prices are never used.
+ */
+async function priceOrderLines(tx: Prisma.TransactionClient, items: CheckoutInput["items"]): Promise<PricedOrder> {
+  const customItems = items.filter((item) => customKindForProductId(item.productId) !== null)
+  const catalogueItems = items.filter((item) => customKindForProductId(item.productId) === null)
+  const lines: PricedLine[] = []
+
+  if (customItems.length > 0) {
+    const settings = await getFramingSettingsForCheckout()
+    for (const item of customItems) {
+      const kind = customKindForProductId(item.productId)!
+      if (!item.custom || item.custom.kind !== kind) {
+        throw new CheckoutError(`Please re-enter the size for your ${framingTitle(kind).toLowerCase()}.`)
+      }
+      const result = calculateFraming(item.custom, settings)
+      if (result.oversized) {
+        throw new CheckoutError(
+          `Your ${framingTitle(kind).toLowerCase()} is larger than we make online (${result.maxLong} × ${result.maxShort} in). Please contact us for a quote.`,
+        )
+      }
+      if (result.price === null) {
+        throw new CheckoutError(`${framingTitle(kind)} pricing has changed. Please request a quote for this size.`)
+      }
+      const summary = describeFraming(item.custom, result)
+      lines.push({
+        variantId: null,
+        title: `${framingTitle(kind)} · ${summary}`.slice(0, 500),
+        sku: kind === "mount" ? "CUSTOM-MOUNT-BOARD" : "CUSTOM-STRETCHER",
+        quantity: item.quantity,
+        unitPrice: result.price,
+        taxRate: null,
+        isTaxExempt: false,
+        hsnCode: null,
+        customization: {
+          type: "custom-framing",
+          input: item.custom,
+          summary,
+          outsideWidth: result.outsideWidth,
+          outsideHeight: result.outsideHeight,
+          area: Number(result.area.toFixed(3)),
+          runningFeet: Number(result.runningFeet.toFixed(3)),
+          verticalSupports: result.vertical,
+          horizontalSupports: result.horizontal,
+          rate: result.rate,
+        },
+      })
+    }
+  }
+
+  const resolved = await resolveCartLines(tx, catalogueItems)
+  for (const line of resolved) {
+    if (!line.product || !line.variant) {
+      throw new CheckoutError(line.reason ?? "An item in your bag is no longer available.")
+    }
+    if (line.product.status !== "ACTIVE") {
+      throw new CheckoutError(`${line.product.title} is no longer available.`)
+    }
+  }
+
+  // Lines without artwork merge per SKU; lines with the shopper's own files
+  // stay separate so every file stays with the frame it belongs to.
+  const plain = new Map<string, PricedLine>()
+  const stock: PricedOrder["stock"] = new Map()
+  for (const line of resolved) {
+    const variant = line.variant!
+    const product = line.product!
+    const quantity = line.input.quantity
+    const label = `${product.title}${line.input.size ? ` (size ${line.input.size})` : ""}`
+    const wanted = stock.get(variant.id)
+    stock.set(variant.id, {
+      quantity: (wanted?.quantity ?? 0) + quantity,
+      available: variant.inventoryQuantity,
+      label,
+    })
+
+    const artwork = line.input.artwork ?? []
+    const base: PricedLine = {
+      variantId: variant.id,
+      title: variant.title === "Default" ? product.title : `${product.title} · ${variant.title}`,
+      sku: variant.sku,
+      quantity,
+      unitPrice: Number(variant.price),
+      taxRate: product.taxRate !== null && product.taxRate !== undefined ? Number(product.taxRate) : null,
+      isTaxExempt: product.isTaxExempt,
+      hsnCode: product.hsnCode,
+      customization: null,
+    }
+
+    if (artwork.length > 0) {
+      lines.push({
+        ...base,
+        customization: {
+          type: "artwork",
+          artwork: [...artwork].sort((a, b) => a.slot - b.slot).map(({ slot, name, key }) => ({ slot, name, key })),
+        },
+      })
+      continue
+    }
+    const existing = plain.get(variant.id)
+    if (existing) existing.quantity += quantity
+    else plain.set(variant.id, base)
+  }
+  lines.push(...plain.values())
+
+  for (const { quantity, available, label } of stock.values()) {
+    if (available < quantity) {
+      throw new CheckoutError(available > 0 ? `Only ${available} left of ${label}.` : `${label} just sold out.`)
+    }
+  }
+
+  return { lines, stock }
+}
+
+type OrderTotals = {
+  subtotal: number
+  discount: number
+  automatic: number
+  shipping: number
+  total: number
+  tax: number
+  cgst: number
+  sgst: number
+  igst: number
+  promo: CodeDiscount | null
+  shippingLabel: string
+  originState: string
+  priceInclusive: boolean
+  items: Array<{
+    variantId: string | null
+    title: string
+    sku: string
+    quantity: number
+    unitPrice: Prisma.Decimal
+    total: Prisma.Decimal
+    taxRate: Prisma.Decimal
+    tax: Prisma.Decimal
+    hsnCode: string
+    customization: Prisma.InputJsonValue | typeof Prisma.DbNull
+  }>
+}
+
+async function computeOrderTotals(
+  tx: Prisma.TransactionClient,
+  input: CheckoutInput,
+  lines: PricedLine[],
+): Promise<OrderTotals> {
+  const taxSetting = await tx.taxSetting.findFirst()
+  const originState = taxSetting?.originState ?? "Delhi"
+  const defaultRate = taxSetting?.defaultGstRate ? Number(taxSetting.defaultGstRate) : 12
+  const defaultHsn = taxSetting?.defaultHsn ?? "6203"
+  const priceInclusive = taxSetting?.priceInclusive ?? true
+
+  const subtotal = lines.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0)
+  const totalQuantity = lines.reduce((sum, line) => sum + line.quantity, 0)
+
+  const promo = await resolvePromoCode(tx, input.promoCode, subtotal, totalQuantity)
+  const automatic = promo ? 0 : automaticDiscountFor(subtotal)
+  const discount = promo ? promo.amount : automatic
+
+  const shippingRule = SHIPPING_METHODS[input.shippingMethod]
+  const shipping = promo?.freeShipping ? 0 : shippingRule.price
+  const total = Math.max(0, subtotal - discount + shipping)
+
+  // Spread the discount across lines so GST is computed on what was paid.
+  const factor = subtotal > 0 ? (subtotal - discount) / subtotal : 1
+  let tax = 0
+  let cgst = 0
+  let sgst = 0
+  let igst = 0
+
+  const items = lines.map((line) => {
+    const lineTotal = line.unitPrice * line.quantity
+    const taxable = Number((lineTotal * factor).toFixed(2))
+    const rate = line.isTaxExempt ? 0 : (line.taxRate ?? defaultRate)
+    const gst = calculateGst(taxable, rate, priceInclusive, originState, input.state)
+    tax += gst.totalGst
+    cgst += gst.cgst
+    sgst += gst.sgst
+    igst += gst.igst
+    return {
+      variantId: line.variantId,
+      title: line.title,
+      sku: line.sku,
+      quantity: line.quantity,
+      unitPrice: new Prisma.Decimal(line.unitPrice),
+      total: new Prisma.Decimal(lineTotal),
+      taxRate: new Prisma.Decimal(rate),
+      tax: new Prisma.Decimal(gst.totalGst),
+      hsnCode: line.hsnCode || defaultHsn,
+      customization: line.customization ?? Prisma.DbNull,
+    }
+  })
+
+  return {
+    subtotal,
+    discount,
+    automatic,
+    shipping,
+    total,
+    tax,
+    cgst,
+    sgst,
+    igst,
+    promo,
+    shippingLabel: shippingRule.label,
+    originState,
+    priceInclusive,
+    items,
+  }
+}
+
+/* ───────────────────────────── Orders ───────────────────────────── */
+
 export type PlacedOrder = {
   id: string
   number: number
@@ -256,103 +502,9 @@ export async function placeStorefrontOrder(
   const prisma = getPrisma()
 
   const placed = await prisma.$transaction(async (tx) => {
-    const [lines, taxSetting] = await Promise.all([
-      resolveCartLines(tx, input.items),
-      tx.taxSetting.findFirst(),
-    ])
-
-    for (const line of lines) {
-      if (!line.product || !line.variant) {
-        throw new CheckoutError(line.reason ?? "An item in your bag is no longer available.")
-      }
-      if (line.product.status !== "ACTIVE") {
-        throw new CheckoutError(`${line.product.title} is no longer available.`)
-      }
-    }
-
-    // Merge duplicate variant lines and check stock once per SKU.
-    const merged = new Map<string, { line: (typeof lines)[number]; quantity: number }>()
-    for (const line of lines) {
-      const key = line.variant!.id
-      const existing = merged.get(key)
-      if (existing) {
-        existing.quantity += line.input.quantity
-      } else {
-        merged.set(key, { line, quantity: line.input.quantity })
-      }
-    }
-
-    for (const { line, quantity } of merged.values()) {
-      if (line.variant!.inventoryQuantity < quantity) {
-        const left = line.variant!.inventoryQuantity
-        throw new CheckoutError(
-          left > 0
-            ? `Only ${left} left of ${line.product!.title}${line.input.size ? ` (size ${line.input.size})` : ""}.`
-            : `${line.product!.title}${line.input.size ? ` (size ${line.input.size})` : ""} just sold out.`,
-        )
-      }
-    }
-
-    const originState = taxSetting?.originState ?? "Delhi"
-    const defaultRate = taxSetting?.defaultGstRate ? Number(taxSetting.defaultGstRate) : 12
-    const defaultHsn = taxSetting?.defaultHsn ?? "6203"
-    const priceInclusive = taxSetting?.priceInclusive ?? true
-
-    const subtotal = [...merged.values()].reduce(
-      (sum, { line, quantity }) => sum + Number(line.variant!.price) * quantity,
-      0,
-    )
-    const totalQuantity = [...merged.values()].reduce((sum, { quantity }) => sum + quantity, 0)
-
-    const promo = await resolvePromoCode(tx, input.promoCode, subtotal, totalQuantity)
-    const promoDiscount = promo?.amount ?? 0
-    const automatic = promo ? 0 : automaticDiscountFor(subtotal)
-    const discount = promo ? promoDiscount : automatic
-    const discountSource = promo ?? null
-
-    const shippingRule = SHIPPING_METHODS[input.shippingMethod]
-    const shipping = promo?.freeShipping ? 0 : shippingRule.price
-    const total = Math.max(0, subtotal - discount + shipping)
-
-    // Spread the discount across lines so GST is computed on what was paid.
-    const factor = subtotal > 0 ? (subtotal - discount) / subtotal : 1
-
-    let tax = 0
-    let cgst = 0
-    let sgst = 0
-    let igst = 0
-
-    const items = [...merged.values()].map(({ line, quantity }) => {
-      const variant = line.variant!
-      const product = line.product!
-      const lineTotal = Number(variant.price) * quantity
-      const taxable = Number((lineTotal * factor).toFixed(2))
-      const rate = product.isTaxExempt
-        ? 0
-        : product.taxRate !== null && product.taxRate !== undefined
-          ? Number(product.taxRate)
-          : defaultRate
-      const gst = calculateGst(taxable, rate, priceInclusive, originState, input.state)
-      tax += gst.totalGst
-      cgst += gst.cgst
-      sgst += gst.sgst
-      igst += gst.igst
-
-      return {
-        variantId: variant.id,
-        title:
-          variant.title === "Default"
-            ? product.title
-            : `${product.title} · ${variant.title}`,
-        sku: variant.sku,
-        quantity,
-        unitPrice: variant.price,
-        total: new Prisma.Decimal(lineTotal),
-        taxRate: new Prisma.Decimal(rate),
-        tax: new Prisma.Decimal(gst.totalGst),
-        hsnCode: product.hsnCode || defaultHsn,
-      }
-    })
+    const { lines, stock } = await priceOrderLines(tx, input.items)
+    const totals = await computeOrderTotals(tx, input, lines)
+    const { promo } = totals
 
     const customerName = `${input.firstName} ${input.lastName}`.trim()
     const shippingAddress = {
@@ -381,47 +533,47 @@ export async function placeStorefrontOrder(
         status: options?.status ?? "PENDING",
         source: "STOREFRONT",
         currency: "INR",
-        subtotal: new Prisma.Decimal(subtotal),
-        discount: new Prisma.Decimal(discount),
-        shipping: new Prisma.Decimal(shipping),
-        tax: new Prisma.Decimal(tax.toFixed(2)),
-        cgst: new Prisma.Decimal(cgst.toFixed(2)),
-        sgst: new Prisma.Decimal(sgst.toFixed(2)),
-        igst: new Prisma.Decimal(igst.toFixed(2)),
-        total: new Prisma.Decimal(total),
+        subtotal: new Prisma.Decimal(totals.subtotal),
+        discount: new Prisma.Decimal(totals.discount),
+        shipping: new Prisma.Decimal(totals.shipping),
+        tax: new Prisma.Decimal(totals.tax.toFixed(2)),
+        cgst: new Prisma.Decimal(totals.cgst.toFixed(2)),
+        sgst: new Prisma.Decimal(totals.sgst.toFixed(2)),
+        igst: new Prisma.Decimal(totals.igst.toFixed(2)),
+        total: new Prisma.Decimal(totals.total),
         taxDetails: {
-          originState,
+          originState: totals.originState,
           destinationState: input.state,
-          priceInclusive,
-          automaticDiscount: automatic,
+          priceInclusive: totals.priceInclusive,
+          automaticDiscount: totals.automatic,
           codeDiscount: promo?.amount ?? 0,
           payment: options?.paymentDetails ?? null,
         },
         shippingAddress,
         paymentMethod: options?.paymentMethod ?? input.paymentMethod,
-        shippingMethod: shippingRule.label,
-        discountCode: discountSource?.code ?? (promo?.freeShipping ? promo.code : null),
+        shippingMethod: totals.shippingLabel,
+        discountCode: promo?.code ?? null,
         customerNote: input.giftMessage || null,
         analyticsSessionId: input.analyticsSessionId ?? null,
-        items: { create: items },
+        items: { create: totals.items },
       },
       select: { id: true, number: true, userId: true, email: true, total: true },
     })
 
     // Reserve stock now; fulfilment skips the decrement for STOREFRONT orders.
-    for (const { line, quantity } of merged.values()) {
+    for (const [variantId, { quantity, label }] of stock) {
       const updated = await tx.productVariant.updateMany({
-        where: { id: line.variant!.id, inventoryQuantity: { gte: quantity } },
+        where: { id: variantId, inventoryQuantity: { gte: quantity } },
         data: { inventoryQuantity: { decrement: quantity } },
       })
       if (updated.count !== 1) {
-        throw new CheckoutError(`${line.product!.title} just sold out. Please update your bag.`)
+        throw new CheckoutError(`${label} just sold out. Please update your bag.`)
       }
     }
 
-    if (discountSource || promo?.freeShipping) {
+    if (promo) {
       await tx.discount.update({
-        where: { id: promo!.id },
+        where: { id: promo.id },
         data: { usageCount: { increment: 1 } },
       })
     }
@@ -501,83 +653,14 @@ export async function calculateCheckoutSummary(
   const prisma = getPrisma()
 
   return prisma.$transaction(async (tx) => {
-    const [lines, taxSetting] = await Promise.all([
-      resolveCartLines(tx, input.items),
-      tx.taxSetting.findFirst(),
-    ])
-
-    for (const line of lines) {
-      if (!line.product || !line.variant) {
-        throw new CheckoutError(line.reason ?? "An item in your bag is no longer available.")
-      }
-      if (line.product.status !== "ACTIVE") {
-        throw new CheckoutError(`${line.product.title} is no longer available.`)
-      }
-    }
-
-    const merged = new Map<string, { line: (typeof lines)[number]; quantity: number }>()
-    for (const line of lines) {
-      const key = line.variant!.id
-      const existing = merged.get(key)
-      if (existing) {
-        existing.quantity += line.input.quantity
-      } else {
-        merged.set(key, { line, quantity: line.input.quantity })
-      }
-    }
-
-    for (const { line, quantity } of merged.values()) {
-      if (line.variant!.inventoryQuantity < quantity) {
-        const left = line.variant!.inventoryQuantity
-        throw new CheckoutError(
-          left > 0
-            ? `Only ${left} left of ${line.product!.title}${line.input.size ? ` (size ${line.input.size})` : ""}.`
-            : `${line.product!.title}${line.input.size ? ` (size ${line.input.size})` : ""} just sold out.`,
-        )
-      }
-    }
-
-    const originState = taxSetting?.originState ?? "Delhi"
-    const defaultRate = taxSetting?.defaultGstRate ? Number(taxSetting.defaultGstRate) : 12
-    const priceInclusive = taxSetting?.priceInclusive ?? true
-
-    const subtotal = [...merged.values()].reduce(
-      (sum, { line, quantity }) => sum + Number(line.variant!.price) * quantity,
-      0,
-    )
-    const totalQuantity = [...merged.values()].reduce((sum, { quantity }) => sum + quantity, 0)
-
-    const promo = await resolvePromoCode(tx, input.promoCode, subtotal, totalQuantity)
-    const promoDiscount = promo?.amount ?? 0
-    const automatic = promo ? 0 : automaticDiscountFor(subtotal)
-    const discount = promo ? promoDiscount : automatic
-
-    const shippingRule = SHIPPING_METHODS[input.shippingMethod]
-    const shipping = promo?.freeShipping ? 0 : shippingRule.price
-    const total = Math.max(0, subtotal - discount + shipping)
-
-    const factor = subtotal > 0 ? (subtotal - discount) / subtotal : 1
-    let tax = 0
-    for (const { line, quantity } of merged.values()) {
-      const variant = line.variant!
-      const product = line.product!
-      const lineTotal = Number(variant.price) * quantity
-      const taxable = Number((lineTotal * factor).toFixed(2))
-      const rate = product.isTaxExempt
-        ? 0
-        : product.taxRate !== null && product.taxRate !== undefined
-          ? Number(product.taxRate)
-          : defaultRate
-      const gst = calculateGst(taxable, rate, priceInclusive, originState, input.state)
-      tax += gst.totalGst
-    }
-
+    const { lines } = await priceOrderLines(tx, input.items)
+    const totals = await computeOrderTotals(tx, input, lines)
     return {
-      subtotal,
-      discount,
-      shipping,
-      tax: Number(tax.toFixed(2)),
-      total,
+      subtotal: totals.subtotal,
+      discount: totals.discount,
+      shipping: totals.shipping,
+      tax: Number(totals.tax.toFixed(2)),
+      total: totals.total,
     }
   })
 }

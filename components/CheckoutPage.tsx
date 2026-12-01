@@ -16,7 +16,7 @@ import {
   CheckCircle2,
 } from "lucide-react"
 
-import { useCart } from "@/lib/cart-context"
+import { cartLineNotes, cartProductId, useCart } from "@/lib/cart-context"
 import { toast } from "sonner"
 
 import {
@@ -399,6 +399,9 @@ function CheckoutRightSummary({
                   <p className="text-[11px] uppercase tracking-[0.04em] text-black/55">
                     {item.size}
                   </p>
+                  {cartLineNotes(item).map((note) => (
+                    <p key={note} className="text-[11px] text-black/55">{note}</p>
+                  ))}
                 </div>
                 <p className="text-[13px] font-normal text-black">
                   {formatPrice(parseAmount(item.price) * item.quantity)}
@@ -711,9 +714,11 @@ export function CheckoutPage({ onlinePaymentEnabled }: { onlinePaymentEnabled: b
       newsletter,
       analyticsSessionId: getSessionId(),
       items: cart.map((item) => ({
-        productId: item.id,
+        productId: cartProductId(item),
         size: item.size,
         quantity: item.quantity,
+        ...(item.artwork?.length ? { artwork: item.artwork } : {}),
+        ...(item.custom ? { custom: item.custom } : {}),
       })),
     }
 

@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 import path from "node:path";
 
+import { PRODUCT_SLUG_REDIRECTS } from "./lib/product-slug-redirects";
+
 const nextConfig: NextConfig = {
   output: "standalone",
   async redirects() {
@@ -14,6 +16,12 @@ const nextConfig: NextConfig = {
       { source: "/blogs", destination: "/blogs/news", permanent: true },
       { source: "/account/login", destination: "/login", permanent: true },
       { source: "/account/register", destination: "/signin", permanent: true },
+      // Product URLs cleaned up for SEO ("-copy" duplicates and misspellings).
+      ...Object.entries(PRODUCT_SLUG_REDIRECTS).map(([from, to]) => ({
+        source: `/products/${from}`,
+        destination: `/products/${to}`,
+        permanent: true,
+      })),
     ];
   },
   turbopack: {

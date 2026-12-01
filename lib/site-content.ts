@@ -228,6 +228,7 @@ export const DEFAULT_FOOTER_COLUMNS: FooterColumn[] = [
     title: "Printing",
     links: [
       { label: "Printing Service", href: "/pages/printing-services" },
+      { label: "Premium Gold Printing", href: "/pages/printing-services#premium-gold-printing" },
       { label: "Printing Papers", href: "/papers" },
       { label: "Diasec & Face Mounting", href: "/pages/diasec-mounting" },
     ],
@@ -235,7 +236,11 @@ export const DEFAULT_FOOTER_COLUMNS: FooterColumn[] = [
   {
     title: "Services",
     links: [
+      { label: "All Services", href: "/services" },
+      { label: "Custom Mount Board", href: "/products/custom-mount-board" },
+      { label: "Custom Stretcher", href: "/products/custom-stretcher" },
       { label: "Mount Cutting", href: "/pages/mountcuttingservice" },
+      { label: "Process of Framing", href: "/pages/process-of-framing" },
       { label: "Our Gallery", href: "/pages/gallery" },
     ],
   },
@@ -286,12 +291,17 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     // Second menu ("Services"), column 1: Printing.
     menCollections: [
       { label: "Printing Services", href: "/pages/printing-services" },
+      { label: "Premium Gold Printing", href: "/pages/printing-services#premium-gold-printing" },
       { label: "Printing Papers", href: "/papers" },
       { label: "Diasec & Face Mounting", href: "/pages/diasec-mounting" },
     ],
     // Column 2: Services.
     categories: [
+      { label: "All Services", href: "/services" },
+      { label: "Custom Mount Board", href: "/products/custom-mount-board" },
+      { label: "Custom Stretcher", href: "/products/custom-stretcher" },
       { label: "Mount Cutting", href: "/pages/mountcuttingservice" },
+      { label: "Process of Framing", href: "/pages/process-of-framing" },
     ],
     // Column 3: Company.
     menFeatured: [

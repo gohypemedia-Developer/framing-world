@@ -649,6 +649,7 @@ export async function getProductBySlug(slug: string, options: { preview?: boolea
     // Real units sold, only when switched on for the product. Ratings need a reviews system first.
     sold: pageContent.showSoldCount && sold > 0 ? `${sold.toLocaleString("en-IN")} Sold` : undefined,
     description: product.description || "",
+    artworkCount: pageContent.artworkCount,
     subtitle: pageContent.subtitle,
     modelInfo: modelLine(pageContent),
     fitNote: pageContent.fitNote,

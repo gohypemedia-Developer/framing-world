@@ -163,6 +163,26 @@ export default async function OrderDetailPage({
                                     <p className="mt-0.5 font-mono text-xs text-black/50">
                                       {item.sku}
                                     </p>
+                                    {item.artwork.length > 0 ? (
+                                      <div className="mt-1.5 rounded-md bg-amber-50 px-2 py-1.5 text-xs text-black">
+                                        <p className="font-medium">Customer artwork</p>
+                                        <ul className="mt-0.5 space-y-0.5">
+                                          {item.artwork.map((file) => (
+                                            <li key={file.slot}>
+                                              Frame {file.slot + 1}:{" "}
+                                              <a
+                                                href={file.url}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                                className="break-all underline"
+                                              >
+                                                {file.name}
+                                              </a>
+                                            </li>
+                                          ))}
+                                        </ul>
+                                      </div>
+                                    ) : null}
                                   </div>
                                 </div>
                               </td>

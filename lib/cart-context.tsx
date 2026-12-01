@@ -2,11 +2,36 @@
 
 import { createContext, useContext, useEffect, useState } from "react"
 import { ProductCard } from "@/components/product/productData"
-import { isMoulding } from "@/lib/custom-framing"
+import type { ArtworkAttachment } from "@/lib/artwork"
+import { isMoulding, type FramingInput } from "@/lib/custom-framing"
 
 export type CartItem = ProductCard & {
   size: string
   quantity: number
+  /** Catalogue product id when `id` is a unique line id (artwork or custom lines). */
+  productId?: string
+  /** Customer artwork, one file per frame. */
+  artwork?: ArtworkAttachment[]
+  /** Made-to-measure mount board / stretcher configuration; priced on the server. */
+  custom?: FramingInput
+  /** Extra line shown under the title (e.g. custom dimensions). */
+  detail?: string
+}
+
+export type CartLineExtras = Pick<CartItem, "artwork" | "custom" | "detail">
+
+/** Custom dimensions and/or attached artwork, for showing under a cart line. */
+export function cartLineNotes(item: CartItem): string[] {
+  const notes: string[] = []
+  if (item.detail) notes.push(item.detail)
+  const files = item.artwork?.length ?? 0
+  if (files > 0) notes.push(`${files} artwork file${files === 1 ? "" : "s"} attached`)
+  return notes
+}
+
+/** The catalogue product a cart line refers to. */
+export function cartProductId(item: CartItem) {
+  return item.productId ?? item.id
 }
 
 type CartContextType = {
@@ -14,7 +39,7 @@ type CartContextType = {
   isLoaded: boolean
   isCartOpen: boolean
   setIsCartOpen: (open: boolean) => void
-  addToCart: (product: ProductCard, size: string) => void
+  addToCart: (product: ProductCard, size: string, extras?: CartLineExtras) => void
   removeFromCart: (id: string, size: string) => void
   updateQuantity: (id: string, size: string, quantity: number) => void
   clearCart: () => void
@@ -53,7 +78,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, [cart, isLoaded])
 
 
-  const addToCart = (product: ProductCard, size: string) => {
+  const addToCart = (product: ProductCard, size: string, extras: CartLineExtras = {}) => {
     if (isMoulding(product)) { window.location.assign(`/quote?details=${encodeURIComponent(product.title || "Moulding enquiry")}`); return }
     // Products without options have a single variant; the label is only for display.
     const resolvedSize = size || (product.sizes && product.sizes.length > 0 ? product.sizes[0] : "Standard")
@@ -65,6 +90,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         product.priceBySize?.[resolvedSize] ??
         (product.price && product.price !== "N/A" ? product.price : "₹0"),
       image: product.image || "/images/home/tile-best-selling-frames.jpg",
+    }
+
+    // Lines with the shopper's own files never merge with other lines; custom
+    // sizes merge only with the identical configuration.
+    const artwork = extras.artwork && extras.artwork.length > 0 ? extras.artwork : undefined
+    if (artwork || extras.custom) {
+      resolvedProduct.id = extras.custom
+        ? `${product.id}#${JSON.stringify(extras.custom)}`
+        : `${product.id}#${crypto.randomUUID()}`
+      Object.assign(resolvedProduct, {
+        productId: product.id,
+        artwork,
+        custom: extras.custom,
+        detail: extras.detail,
+      })
     }
 
 

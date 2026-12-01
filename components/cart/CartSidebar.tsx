@@ -14,7 +14,7 @@ import {
   SheetDescription,
   SheetTitle,
 } from "@/components/ui/sheet"
-import { useCart, type CartItem } from "@/lib/cart-context"
+import { cartLineNotes, useCart, type CartItem } from "@/lib/cart-context"
 import { usePageContent } from "@/lib/site-content-context"
 
 
@@ -70,6 +70,9 @@ function CartItemRow({ item }: { item: CartItem }) {
             <div className="mt-1.5 flex items-center gap-3 text-[13px] uppercase leading-[1.4] tracking-[0.04em] text-white/60">
               <span>SIZE: <span className="text-white">{item.size}</span></span>
             </div>
+            {cartLineNotes(item).map((note) => (
+              <p key={note} className="mt-1 text-[12px] leading-[1.4] text-white/60">{note}</p>
+            ))}
           </div>
 
           <button

@@ -1,5 +1,6 @@
 import "server-only"
 
+import { artworkAdminUrl, artworkListSchema } from "@/lib/artwork"
 import { requirePermission } from "@/lib/server/dal/auth"
 import { getPrisma } from "@/lib/server/db"
 import { productImageUrl } from "@/lib/server/image-url"
@@ -80,6 +81,8 @@ export type AdminOrderDetail = AdminOrderListItem & {
     cgst: number
     sgst: number
     igst: number
+    /** Customer artwork, one file per frame; `url` is staff-only. */
+    artwork: Array<{ slot: number; name: string; url: string }>
   }>
   paymentMethod: string | null
   paymentDetails: {
@@ -242,6 +245,7 @@ export async function getOrderForAdmin(
       productId: product?.id ?? null,
       image: productImageUrl(product?.images[0]?.objectKey),
       imageAlt: product?.images[0]?.altText || product?.title || item.title,
+      ...readCustomization(item.customization),
       taxRate: itemRate,
       tax: itemCalc.totalGst,
       hsnCode,
@@ -322,4 +326,19 @@ export async function listOrderCreationOptionsForAdmin(): Promise<{
     })),
     customers,
   }
+}
+
+/** Artwork links stored on an order line (custom sizes are already in its title). */
+function readCustomization(value: unknown): { artwork: Array<{ slot: number; name: string; url: string }> } {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { artwork: [] }
+  const record = value as Record<string, unknown>
+  const parsed = artworkListSchema.safeParse(record.artwork ?? [])
+  const artwork = parsed.success
+    ? parsed.data.map((file) => ({
+        slot: file.slot,
+        name: file.name,
+        url: `${artworkAdminUrl(file.key)}?name=${encodeURIComponent(file.name)}`,
+      }))
+    : []
+  return { artwork }
 }

@@ -200,6 +200,33 @@
         ]
       },
       {
+        "id": "premium-gold-printing",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 3,
+            "text": "Premium Gold Printing"
+          },
+          {
+            "type": "paragraph",
+            "text": "Add a rich, metallic gold finish to the pieces that matter most. Our **Premium Gold Printing** service brings a luminous gold accent to artwork, calligraphy, names and monograms, logos, certificates and keepsakes, giving them a refined, gallery-ready look that catches the light beautifully once framed."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Ideal for wedding keepsakes, religious and devotional art, certificates, awards and corporate gifts",
+              "Gold detailing on its own or combined with full-colour printing",
+              "Finished, mounted and framed in-house so the piece arrives ready to hang",
+              "Our studio checks every file and confirms sizing and a sample before production"
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Share your design, size and quantity and our team will confirm the finish, timeline and price. [Request a quote for Premium Gold Printing](/quote?details=Premium%20Gold%20Printing) or [contact us](/contact)."
+          }
+        ]
+      },
+      {
         "id": "image_content_Jd969F",
         "blocks": [
           {

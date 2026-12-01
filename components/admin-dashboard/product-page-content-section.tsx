@@ -366,6 +366,24 @@ export function ProductPageContentSection({
         </Labeled>
       </Panel>
 
+      <Panel title="Customer artwork uploads" hint="Shoppers can upload their own photo for each frame; the files are attached to the order.">
+        <Labeled
+          label="Frames that take the shopper’s artwork"
+          hint="Automatic reads the count from the title or a “Set of N” option (wall galleries without one let shoppers add a file per frame). 0 turns uploads off."
+        >
+          <select
+            className={selectClass}
+            value={value.artworkCount === null ? "" : String(value.artworkCount)}
+            onChange={(e) => set("artworkCount", e.target.value === "" ? null : Number(e.target.value))}
+          >
+            <option value="">Automatic</option>
+            <option value="0">No uploads</option>
+            {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
+              <option key={n} value={n}>{n === 1 ? "1 frame" : `${n} frames`}</option>
+            ))}
+          </select>
+        </Labeled>
+      </Panel>
       <Panel title="Offers, badges & card" hint="Coupon cards under Add to Cart, return badges, sold count, and how the product card looks.">
         <div className="grid gap-2">
           <p className="text-sm text-black/75">Coupon cards</p>

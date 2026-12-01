@@ -4,6 +4,7 @@ import Link from "next/link"
 import { CollectionBenefitsBar } from "@/components/collection/CollectionBenefitsBar"
 import { resolvePage, type ResolvedPage } from "@/lib/page-content"
 import { getSiteContent } from "@/lib/store/site"
+import { MadeToMeasure } from "@/components/collection/MadeToMeasure"
 import { CollectionRecommendations } from "@/components/collection/CollectionRecommendations"
 import { ProductListing, buildEditorialImages } from "@/components/collection/ProductListing"
 import { parseSort, sortProducts } from "@/components/collection/productSort"
@@ -98,6 +99,7 @@ export default async function Page({
 
   return (
     <main className="flex-1 bg-white">
+      {!categorySlug && !filter ? <MadeToMeasure /> : null}
       <ProductListing
         title={title}
         products={sorted}

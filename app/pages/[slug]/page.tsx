@@ -111,7 +111,7 @@ function Sections({ page }: { page: InfoPage }) {
         // Photos only: a simple grid.
         if (text.length === 0) {
           return (
-            <section key={section.id} className={cn("grid gap-3 sm:gap-4", media.length > 1 ? "sm:grid-cols-2" : "", media.length > 2 ? "lg:grid-cols-3" : "")}>
+            <section key={section.id} id={section.id} className={cn("scroll-mt-32 grid gap-3 sm:gap-4", media.length > 1 ? "sm:grid-cols-2" : "", media.length > 2 ? "lg:grid-cols-3" : "")}>
               {media.map((block) => (
                 <Media key={block.src} block={block} priority={index === 0} />
               ))}
@@ -122,7 +122,7 @@ function Sections({ page }: { page: InfoPage }) {
         // Text only: one readable column.
         if (media.length === 0) {
           return (
-            <section key={section.id} className="mx-auto w-full max-w-[860px]">
+            <section key={section.id} id={section.id} className="scroll-mt-32 mx-auto w-full max-w-[860px]">
               <RichBlocks blocks={text} uppercaseHeadings />
             </section>
           )
@@ -131,7 +131,7 @@ function Sections({ page }: { page: InfoPage }) {
         // Photo(s) beside text, alternating sides down the page.
         const mediaFirst = mediaRows++ % 2 === 0
         return (
-          <section key={section.id} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+          <section key={section.id} id={section.id} className="scroll-mt-32 grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
             <div className={cn("grid gap-3", media.length > 1 ? "grid-cols-2" : "", mediaFirst ? "" : "lg:order-2")}>
               {media.map((block) => (
                 <Media key={block.src} block={block} priority={index === 0} />

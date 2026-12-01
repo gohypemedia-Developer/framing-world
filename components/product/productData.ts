@@ -33,7 +33,8 @@ export type ProductCard = {
 }
 
 export type ProductDetail = {
-  artworkCount?: number
+  /** Frames that take the shopper's own artwork; null/undefined = inferred. */
+  artworkCount?: number | null
   id?: string
   slug: string
   editLabel: string

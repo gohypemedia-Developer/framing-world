@@ -46,7 +46,7 @@ const productOptions: PickerOption[] = [
   { id: "a1", name: "102 BROWN WOODEN FRAME", image: "102-brown-wooden-frame/01.jpg", available: 10, price: "₹1,550.00" },
   { id: "a2", name: "152 BLACK WOODEN FRAME", image: "152-black-wooden-frame/01.jpg", available: 10, price: "₹1,800.00" },
   { id: "a3", name: "CANVAS PRINTING", image: "canvas-printing/01.jpg", available: 10, price: "₹390.00" },
-  { id: "a4", name: "ARCYLIC PRINTS", image: "glass-printig/01.jpg", available: 10, price: "₹480.00" },
+  { id: "a4", name: "ACRYLIC PRINTS", image: "glass-printig/01.jpg", available: 10, price: "₹480.00" },
   { id: "a5", name: "METAL FRAME", image: "metal-frame/01.jpg", available: 10, price: "₹1,450.00" },
   { id: "a6", name: "DRIVEN MOMENTS", image: "driven-moments/01.jpg", available: 10, price: "₹16,800.00" },
   { id: "b1", name: "MAJNU BHAI", image: "majnu-bhai/01.jpg", available: 10, price: "₹500.00" },

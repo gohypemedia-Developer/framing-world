@@ -126,6 +126,13 @@ export const productPageContentSchema = z.object({
   fitNote: optionalText(240),
   sizeChart: z.enum(["", "regular", "straight", "bootcut"]).optional().default(""),
 
+  /* Customer artwork */
+  /**
+   * How many frames take the shopper's own artwork (one upload each).
+   * null = work it out from the title / "Set of N" option; 0 = no uploads.
+   */
+  artworkCount: z.number().int().min(0).max(20).nullable().optional().default(null),
+
   /* Offers, badges, social proof */
   /** Discount codes to show as coupon cards. Empty = every active order-wide code. */
   offerCodes: z.array(z.string().max(60)).max(5).default([]),

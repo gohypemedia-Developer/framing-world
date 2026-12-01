@@ -102,7 +102,7 @@ export function EditorialSection({
 
   const p1Src = banner1?.desktopImageUrl || "/images/catalog/glass-printig/01.jpg"
   const p1Alt = banner1?.title || "Acrylic photo print with a steel stand-off"
-  const p1Link = banner1 ? banner1.ctaLink : "/products/glass-printig"
+  const p1Link = banner1 ? banner1.ctaLink : "/products/acrylic-prints"
 
   const p2Src = banner2?.desktopImageUrl || "/images/home/hero-3.webp"
   const bottomFocus = bannerFocusProps(banner2?.desktopFocus, banner2?.mobileFocus)

@@ -356,7 +356,7 @@ export function Navbar({
   const { navigation } = useSiteContent()
   const primaryNav: PrimaryNavItem[] = [
     { key: "collections", label: navigation.collectionsLabel || "Shop", href: "/collections/shop", hasMenu: true },
-    { key: "men", label: "Services", href: "/pages/printing-services", hasMenu: true },
+    { key: "men", label: "Services", href: "/services", hasMenu: true },
     { key: "bestsellers", label: "Mouldings", href: navigation.bestsellersHref || "/collections/molding", hasMenu: false },
   ]
   // Link columns per mega menu; the mobile drawer reuses the same structure.

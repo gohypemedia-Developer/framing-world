@@ -67,6 +67,7 @@ const navMain: NavItem[] = [
       { title: "Collections", url: "/dashboard/products/collections" },
       { title: "Categories", url: "/dashboard/products/categories" },
       { title: "Inventory", url: "/dashboard/products/inventory" },
+      { title: "Custom framing", url: "/dashboard/products/custom-framing" },
     ],
   },
   {

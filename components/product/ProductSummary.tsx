@@ -184,7 +184,6 @@ export function ProductSummary({
   const [selectedColor, setSelectedColor] = useState(product.colorName)
   const [artwork, setArtwork] = useState<ArtworkAttachment[]>([])
   const [uploading, setUploading] = useState(false)
-  const uploadCount = product.artworkCount ?? artworkSlots(product)
   const [plainSize, setPlainSize] = useState(product.sizes[0] ?? "")
 
   // Products with several options (size, glazing, print media…): one group of
@@ -199,6 +198,7 @@ export function ProductSummary({
     ? (findChoice(variantChoices, optionGroups, selectedOptions) ?? variantChoices[0])
     : variantChoices.find((choice) => choice.size === plainSize)
   const selectedSize = hasOptionGroups ? (activeChoice?.size ?? "") : plainSize
+  const uploadSlots = artworkSlots(product, hasOptionGroups ? (activeChoice?.options ?? selectedOptions) : {})
   const displayPrice = activeChoice?.price ?? product.price
   const displayOriginalPrice = activeChoice ? activeChoice.compareAtPrice : product.originalPrice
 
@@ -268,8 +268,15 @@ export function ProductSummary({
 
   const handleAddToCart = () => {
     if (uploading) return
-    if (artwork.length > 0 && artwork.length !== uploadCount) { window.alert(`Please upload one image for each of the ${uploadCount} frames, or remove the uploads to keep the pictured artwork.`); return }
-    addToCart(productCard, selectedSize || product.sizes[0] || "")
+    // Uploads are all-or-nothing on a fixed set; a flexible set takes any number.
+    const files =
+      uploadSlots.mode === "none" ? [] : uploadSlots.mode === "fixed" ? artwork.filter((file) => file.slot < uploadSlots.count) : artwork
+    if (uploadSlots.mode === "fixed" && files.length > 0 && files.length !== uploadSlots.count) {
+      window.alert(`Please upload one file for each of the ${uploadSlots.count} frames, or remove the uploads to receive the artwork shown.`)
+      return
+    }
+    addToCart(productCard, selectedSize || product.sizes[0] || "", { artwork: files })
+    setArtwork([])
     setIsCartOpen(true)
   }
 
@@ -407,7 +414,7 @@ export function ProductSummary({
         ) : null}
 
         {/* Figma: a single full-width outlined Add to Cart (571 x 53). */}
-        {uploadCount > 0 ? <ArtworkUploads count={uploadCount} value={artwork} onChange={setArtwork} onBusy={setUploading} /> : null}
+        {uploadSlots.mode !== "none" ? <ArtworkUploads slots={uploadSlots} value={artwork} onChange={setArtwork} onBusy={setUploading} /> : null}
         {product.slug === "wooden-stretcher" ? <Link href="/products/custom-stretcher" className="block underline">Get a Custom Stretcher</Link> : null}
         <button
           disabled={uploading}

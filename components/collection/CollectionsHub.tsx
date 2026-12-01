@@ -1,4 +1,5 @@
 import { CollectionRail } from "@/components/collection/CollectionRail"
+import { MadeToMeasure } from "@/components/collection/MadeToMeasure"
 import { ProductListing } from "@/components/collection/ProductListing"
 import { CollectionRecommendations } from "@/components/collection/CollectionRecommendations"
 import { parseSort, sortProducts } from "@/components/collection/productSort"
@@ -21,6 +22,8 @@ export async function CollectionsHub({ sort: sortParam }: { sort?: string | stri
       {page.show("hero") ? (
         <CollectionRail fallbackImage={heroImage} />
       ) : null}
+
+      <MadeToMeasure />
 
       <ProductListing
         id="collection-selection"

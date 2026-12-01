@@ -1,5 +1,8 @@
 import { z } from "zod"
 
+import { artworkListSchema } from "@/lib/artwork"
+import { framingInputSchema } from "@/lib/custom-framing"
+
 export const phoneSchema = z
   .string()
   .trim()
@@ -30,6 +33,10 @@ export const checkoutItemSchema = z.object({
   productId: z.string().trim().min(1),
   size: z.string().trim().max(200).default(""),
   quantity: z.number().int().min(1).max(20),
+  /** Customer artwork uploaded through /api/uploads/artwork, one file per frame. */
+  artwork: artworkListSchema.optional(),
+  /** Made-to-measure configuration for the custom mount board / stretcher. */
+  custom: framingInputSchema.optional(),
 })
 
 export const checkoutInputSchema = z.object({
