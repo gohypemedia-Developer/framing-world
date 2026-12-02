@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { Heart, Search, UserRound, Menu, X, ChevronRight, ChevronDown, Truck, Mail } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion, type Transition, type Variants } from "motion/react"
 import {
@@ -375,6 +375,7 @@ export function Navbar({
   const collectionsRightCards = navCards.slice(1, 3)
   const menCards = navCards.length > 2 ? navCards.slice(1, 3) : navCards.slice(0, 2)
   const isOverlay = pathname === "/"
+  const router = useRouter()
   const { wishlist, isLoaded, setIsSidebarOpen } = useWishlist()
   const { isCartOpen, setIsCartOpen, totalItems } = useCart()
   // The person icon opens the login page; signed-in visitors are sent on to
@@ -455,6 +456,22 @@ export function Navbar({
 
   const toggleWishlist = () => {
     setActiveMenu((current) => (current === "wishlist" ? null : "wishlist"))
+  }
+
+  // Keep the home route prefetched so clicking the logo redirects immediately.
+  useEffect(() => {
+    if (pathname !== "/") {
+      router.prefetch("/")
+    }
+  }, [pathname, router])
+
+  const handleLogoClick = () => {
+    setActiveMenu(null)
+    setMobileMenuOpen(false)
+    setSearchOpen(false)
+    if (pathname === "/") {
+      window.scrollTo({ top: 0, behavior: "smooth" })
+    }
   }
 
   useEffect(() => {
@@ -629,6 +646,8 @@ export function Navbar({
 
           <Link
             href="/"
+            prefetch={true}
+            onClick={handleLogoClick}
             aria-label="Framing World home"
             className="justify-self-center transition-opacity hover:opacity-70"
           >
@@ -749,6 +768,8 @@ export function Navbar({
 
           <Link
             href="/"
+            prefetch={true}
+            onClick={handleLogoClick}
             aria-label="Framing World home"
             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-opacity hover:opacity-70"
           >
@@ -947,7 +968,8 @@ export function Navbar({
           <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
             <Link
               href="/"
-              onClick={() => setMobileMenuOpen(false)}
+              prefetch={true}
+              onClick={handleLogoClick}
               className="transition-opacity hover:opacity-70"
             >
               <Image

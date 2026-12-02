@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { unstable_cache } from "next/cache"
 import { CollectionRail } from "@/components/collection/CollectionRail"
 
 import { HeroFrameScroll } from "@/components/home/HeroFrameScroll"
@@ -27,12 +28,21 @@ export const metadata: Metadata = {
     "Order custom photo frames online from Delhi's leading photo frame shop. Explore wall photo frames, acrylic photo prints & handmade frames. Easy online frame maker with fast delivery.",
 }
 
+const getCachedHomeData = unstable_cache(
+  async () => {
+    const [products, banners, framingProcess] = await Promise.all([
+      listPublishedProducts({ take: 14 }),
+      getHomeBanners(),
+      getFramingProcess(),
+    ])
+    return { products, banners, framingProcess }
+  },
+  ["home-page-data"],
+  { revalidate: 30 },
+)
+
 export default async function Home() {
-  const [products, banners, framingProcess] = await Promise.all([
-    listPublishedProducts(),
-    getHomeBanners(),
-    getFramingProcess(),
-  ])
+  const { products, banners, framingProcess } = await getCachedHomeData()
   
   // "You May Also Like" shows the next 6 products after the 8 in Our Favourite.
   const alsoLike = products.length >= 14 ? products.slice(8, 14) : products.slice(0, 6)
