@@ -14,9 +14,6 @@ import { LaunchOfferBar } from "@/components/home/LaunchOfferBar"
 import { FeatureBannerSection } from "@/components/home/FeatureBannerSection"
 import { TrendingSection } from "@/components/home/TrendingSection"
 import { SplitBannerSection } from "@/components/home/SplitBannerSection"
-import { StudioServices } from "@/components/home/StudioServices"
-import { FramingProcess } from "@/components/home/FramingProcess"
-import { getFramingProcess } from "@/lib/server/dal/custom-framing"
 import { listPublishedProducts } from "@/lib/store/catalog"
 import { getHomeBanners } from "@/lib/store/banners"
 
@@ -30,19 +27,18 @@ export const metadata: Metadata = {
 
 const getCachedHomeData = unstable_cache(
   async () => {
-    const [products, banners, framingProcess] = await Promise.all([
+    const [products, banners] = await Promise.all([
       listPublishedProducts({ take: 14 }),
       getHomeBanners(),
-      getFramingProcess(),
     ])
-    return { products, banners, framingProcess }
+    return { products, banners }
   },
   ["home-page-data"],
   { revalidate: 30 },
 )
 
 export default async function Home() {
-  const { products, banners, framingProcess } = await getCachedHomeData()
+  const { products, banners } = await getCachedHomeData()
   
   // "You May Also Like" shows the next 6 products after the 8 in Our Favourite.
   const alsoLike = products.length >= 14 ? products.slice(8, 14) : products.slice(0, 6)
@@ -56,7 +52,6 @@ export default async function Home() {
       <SplitBannerSection banners={banners.split} />
       <LaunchOfferBar />
       <TrendingSection products={products.slice(0, 8)} />
-      <StudioServices />
       <FeatureBannerSection banner={banners.feature} />
       <MotionBannerSection banner={banners.middle} />
       <CollectionCarousel slides={banners.denimCarousel} />
@@ -64,7 +59,6 @@ export default async function Home() {
       <LookbookCarousel />
       <ProductBannerSection banner={banners.bottom} />
       <RecommendedSection products={alsoLike} />
-      <FramingProcess videos={framingProcess.videos} />
       <AboutStudioSection />
     </main>
   )

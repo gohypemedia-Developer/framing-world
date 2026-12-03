@@ -1,10 +1,20 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 
-import Image from "next/image"
 import { MessageCircle } from "lucide-react"
 
+import { PrintingGuideSection } from "@/components/content/PrintingGuideSection"
+import {
+  PrintingHeroHeader,
+  PrintingMarqueeStrip,
+  PrintingScrollProgress,
+  PrintingScrubDeck,
+  PrintingTextReveal,
+  type MarqueeCardItem,
+  type ScrubDeckItem,
+} from "@/components/content/PrintingServicesView"
 import { ContentImage, InlineText, RichBlocks } from "@/components/content/RichBlocks"
 import { faqGroups, getInfoPage, type ContentBlock, type InfoPage } from "@/lib/framingworld-content"
 import { cn } from "@/lib/utils"
@@ -43,6 +53,12 @@ type MediaBlock = Extract<ContentBlock, { type: "image" | "video" }>
 type TextBlock = Exclude<ContentBlock, MediaBlock>
 
 const isMedia = (block: ContentBlock): block is MediaBlock => block.type === "image" || block.type === "video"
+
+function splitSection(blocks: ContentBlock[]) {
+  const media = blocks.filter(isMedia)
+  const text = blocks.filter((block): block is TextBlock => !isMedia(block))
+  return { media, text }
+}
 
 /**
  * Turns the imported Shopify sections into display rows:
@@ -241,6 +257,211 @@ function Sections({ page, heroImage }: { page: InfoPage; heroImage: string | nul
   )
 }
 
+const PRODUCT_CUTOUT_IMAGES = new Set([
+  "/images/pages/printing-services/flatbed.jpg",
+  "/images/pages/printing-services/precision.jpg",
+  "/images/pages/printing-services/epson.jpg",
+  "/images/pages/printing-services/canvas.jpg",
+])
+
+const MARQUEE_PRINTING_SECTIONS = new Set([
+  "image_content_WBJpzF", // Fine Art Inkjet Printing
+  "image_content_Jd969F", // Canvas Printing at Framing World
+  "image_content_LK96g6", // Professional Color Correction at Framing World
+  "image_content_ULPtdy", // Image Restoration at Framing World
+  "image_content_XqbXTn", // Professional Print Mounting at Framing World
+])
+
+function PrintingSections({ page }: { page: InfoPage }) {
+  let mediaRows = 0
+  const marqueeCards: MarqueeCardItem[] = []
+  let marqueeInserted = false
+
+  // Extract the 5 highlight sections into a single 4-up infinite marquee strip,
+  // placed right before Premium Gold Printing.
+  for (const section of page.sections) {
+    if (!MARQUEE_PRINTING_SECTIONS.has(section.id)) continue
+    const { media, text } = splitSection(section.blocks)
+    const heading = text.find((b) => b.type === "heading")
+    const paragraph = text.find((b) => b.type === "paragraph")
+    const img = media.find((b) => b.type === "image")
+    if (heading && heading.type === "heading" && img && img.type === "image") {
+      marqueeCards.push({
+        id: section.id,
+        title: heading.text,
+        description: paragraph && paragraph.type === "paragraph" ? paragraph.text.replace(/\*\*/g, "") : undefined,
+        imageSrc: img.src,
+        imageAlt: img.alt,
+      })
+    }
+  }
+
+  const sections = page.sections.filter((section) => !MARQUEE_PRINTING_SECTIONS.has(section.id))
+
+  // Group consecutive split (media + text) sections into unified PrintingScrubDeck
+  // runs so transitions happen inside a single pinned viewport without jumping pages.
+  type Group =
+    | { kind: "deck"; key: string; items: ScrubDeckItem[] }
+    | { kind: "marquee"; key: string; items: MarqueeCardItem[] }
+    | { kind: "other"; key: string; section: InfoPage["sections"][number]; index: number }
+
+  const groups: Group[] = []
+  for (let i = 0; i < sections.length; i++) {
+    const section = sections[i]
+    if (!marqueeInserted && section.id === "premium-gold-printing" && marqueeCards.length > 0) {
+      groups.push({ kind: "marquee", key: "printing-marquee", items: marqueeCards })
+      marqueeInserted = true
+    }
+    const { media, text } = splitSection(section.blocks)
+    if (media.length > 0 && text.length > 0) {
+      const rowIndex = mediaRows++
+      const mediaFirst = rowIndex % 2 === 0
+      const item: ScrubDeckItem = {
+        id: section.id,
+        mediaFirst,
+        mediaContent: (
+          <div className={cn("flex h-full w-full items-center justify-center", media.length > 1 && "grid grid-cols-2")}>
+            {media.map((block) => {
+              const isCutout = block.type === "image" && PRODUCT_CUTOUT_IMAGES.has(block.src)
+              if (block.type === "video") {
+                return (
+                  <video
+                    key={block.src}
+                    src={block.src}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full bg-black object-cover"
+                  />
+                )
+              }
+              return (
+                <div
+                  key={block.src}
+                  className={cn(
+                    "flex h-full w-full items-center justify-center",
+                    isCutout ? "bg-white p-6 sm:p-10 lg:p-14" : "bg-brand-cream",
+                  )}
+                >
+                  <ContentImage
+                    src={block.src}
+                    alt={block.alt}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    priority={i <= 1}
+                    className={isCutout ? "max-h-[72vh] w-full object-contain" : "h-full w-full object-cover"}
+                  />
+                </div>
+              )
+            })}
+          </div>
+        ),
+        textContent: <RichBlocks blocks={text} uppercaseHeadings />,
+      }
+      const prev = groups[groups.length - 1]
+      if (prev && prev.kind === "deck") {
+        prev.items.push(item)
+      } else {
+        groups.push({ kind: "deck", key: `deck-${section.id}`, items: [item] })
+      }
+    } else {
+      groups.push({ kind: "other", key: section.id, section, index: i })
+    }
+  }
+
+  return (
+    <div className="w-full">
+      {groups.map((group) => {
+        if (group.kind === "deck") {
+          return <PrintingScrubDeck key={group.key} items={group.items} />
+        }
+        if (group.kind === "marquee") {
+          return <PrintingMarqueeStrip key={group.key} items={group.items} />
+        }
+
+        const { section, index } = group
+        const { media, text } = splitSection(section.blocks)
+
+        if (text.length === 0) {
+          return (
+            <section key={section.id} id={section.id} className="bg-white px-4 py-12 sm:px-8 lg:px-12 lg:py-16">
+              <div className={cn("grid gap-4 sm:gap-5", media.length > 1 ? "sm:grid-cols-2" : "", media.length > 2 ? "lg:grid-cols-3" : "")}>
+                {media.map((block) => (
+                  <div key={block.src} className="overflow-hidden bg-brand-cream">
+                    {block.type === "video" ? (
+                      <video
+                        src={block.src}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        className="h-full w-full bg-black object-cover"
+                      />
+                    ) : (
+                      <ContentImage
+                        src={block.src}
+                        alt={block.alt}
+                        sizes="(max-width: 1024px) 100vw, 50vw"
+                        priority={index === 0}
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        const isLeadIntro = index === 0
+        const isHighlightBand = !isLeadIntro && text.length <= 6
+
+        if (isLeadIntro) {
+          return (
+            <section key={section.id} id={section.id} className="mx-auto w-full max-w-[860px] px-4 pb-12 pt-2 text-center sm:px-6 lg:pb-16">
+              <PrintingTextReveal>
+                <RichBlocks blocks={text} uppercaseHeadings />
+              </PrintingTextReveal>
+            </section>
+          )
+        }
+
+        if (isHighlightBand) {
+          const firstHeadingIdx = text.findIndex((b) => b.type === "heading")
+          const leadBlocks = firstHeadingIdx >= 0 ? text.slice(0, firstHeadingIdx + 2) : text.slice(0, 1)
+          const restBlocks = firstHeadingIdx >= 0 ? text.slice(firstHeadingIdx + 2) : text.slice(1)
+
+          return (
+            <section
+              key={section.id}
+              id={section.id}
+              className="relative z-30 flex items-center bg-brand-cream px-5 py-12 sm:px-10 lg:px-20 lg:py-24 min-[2400px]:px-28 min-[2400px]:py-32"
+            >
+              <div className="mx-auto grid w-full max-w-[1440px] gap-8 lg:grid-cols-12 lg:gap-14 min-[1920px]:max-w-[1760px] min-[2400px]:max-w-[2080px]">
+                <PrintingTextReveal className="lg:col-span-5 [&_h2]:min-[2400px]:text-[38px] [&_h3]:min-[2400px]:text-[32px] [&_p]:min-[1920px]:text-[18px] [&_p]:min-[2400px]:text-[21px]">
+                  <RichBlocks blocks={leadBlocks} uppercaseHeadings />
+                </PrintingTextReveal>
+                {restBlocks.length > 0 ? (
+                  <PrintingTextReveal
+                    delay={0.12}
+                    className="border-t border-black/10 pt-6 lg:col-span-7 lg:border-l lg:border-t-0 lg:pl-14 lg:pt-0 [&_li]:min-[2400px]:text-[20px] [&_p]:min-[1920px]:text-[18px] [&_p]:min-[2400px]:text-[20px]"
+                  >
+                    <RichBlocks blocks={restBlocks} uppercaseHeadings />
+                  </PrintingTextReveal>
+                ) : null}
+              </div>
+            </section>
+          )
+        }
+
+        return <PrintingGuideSection key={section.id} id={section.id} blocks={text} />
+      })}
+    </div>
+  )
+}
+
 export default async function InfoPageRoute({
   params,
 }: {
@@ -251,6 +472,52 @@ export default async function InfoPageRoute({
 
   const page = getInfoPage(slug)
   if (!page) notFound()
+
+  const isPrintingServices = page.slug === "printing-services"
+
+  if (isPrintingServices) {
+    const leadSection = page.sections[0]
+    const leadText = leadSection ? splitSection(leadSection.blocks).text : []
+    const restPage: InfoPage =
+      leadSection && splitSection(leadSection.blocks).media.length === 0
+        ? { ...page, sections: page.sections.slice(1) }
+        : page
+
+    return (
+      <main data-no-text-reveal className="flex-1 bg-white text-black">
+        <PrintingScrollProgress />
+        <div className="w-full">
+          <section
+            id={leadSection?.id}
+            className="relative z-10 flex min-h-[calc(100svh-var(--header-stack-height,110px))] w-full flex-col items-center justify-center overflow-hidden bg-[#101822] px-4 py-12 text-white sm:px-6 lg:sticky lg:top-[64px] lg:min-h-[calc(100vh-64px)]"
+          >
+            <Image
+              src="/images/pages/printing-services/fine-art-printing.jpg"
+              alt="Framing World fine art and archival printing services in Delhi"
+              fill
+              priority
+              quality={90}
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-[#0e1620]/55"
+            />
+            <div className="relative z-10 flex w-full flex-col items-center">
+              <PrintingHeroHeader title={page.title} />
+              {leadText.length > 0 ? (
+                <div className="mx-auto mt-8 w-full max-w-[780px] text-center min-[1920px]:max-w-[980px] min-[2400px]:max-w-[1160px] [&_h2]:text-white [&_h2]:min-[2400px]:text-[36px] [&_h3]:text-white [&_h3]:min-[2400px]:text-[30px] [&_p]:text-white/90 [&_p]:min-[1920px]:text-[18px] [&_p]:min-[2400px]:text-[21px] [&_p]:min-[2400px]:leading-[1.75] [&_strong]:text-white">
+                  <RichBlocks blocks={leadText} uppercaseHeadings />
+                </div>
+              ) : null}
+            </div>
+          </section>
+          <PrintingSections page={restPage} />
+        </div>
+      </main>
+    )
+  }
 
   if (page.slug === "faqs") {
     return (
