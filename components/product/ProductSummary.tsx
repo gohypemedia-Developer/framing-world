@@ -275,7 +275,7 @@ export function ProductSummary({
       window.alert(`Please upload one file for each of the ${uploadSlots.count} frames, or remove the uploads to receive the artwork shown.`)
       return
     }
-    addToCart(productCard, selectedSize || product.sizes[0] || "", { artwork: files })
+    addToCart(productCard, selectedSize || product.sizes[0] || "", { artwork: files, artworkSlots: uploadSlots })
     setArtwork([])
     setIsCartOpen(true)
   }

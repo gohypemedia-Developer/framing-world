@@ -54,7 +54,7 @@ export default async function Home() {
       <LookbookCarousel />
       <ProductBannerSection banner={banners.bottom} />
       <RecommendedSection products={alsoLike} />
-      <FramingProcess videos={framingProcess.videos.slice(0, 1)} />
+      <FramingProcess videos={framingProcess.videos} />
       <AboutStudioSection />
     </main>
   )

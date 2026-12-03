@@ -12,11 +12,12 @@ import {
   Building2,
   Truck,
   Lock,
-  ArrowLeft,
   CheckCircle2,
 } from "lucide-react"
 
-import { cartLineNotes, cartProductId, useCart } from "@/lib/cart-context"
+import { cartLineArtworkSlots, cartLineNotes, cartProductId, useCart } from "@/lib/cart-context"
+import { ArtworkUploads } from "@/components/product/ArtworkUploads"
+import type { ArtworkSlots } from "@/lib/artwork"
 import { toast } from "sonner"
 
 import {
@@ -24,6 +25,7 @@ import {
   createRazorpayOrderAction,
   confirmRazorpayOrderAction,
   validatePromoCodeAction,
+  getArtworkSlotsAction,
 } from "@/app/actions/checkout"
 import { automaticDiscountFor } from "@/lib/checkout-rules"
 import { loadRazorpayCheckoutScript } from "@/lib/razorpay-client"
@@ -209,6 +211,44 @@ function FloatingSelect({
   )
 }
 
+/** Numbered section heading used for each checkout step. */
+function SectionHeading({ step, title, note }: { step: number; title: string; note?: string }) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-black text-[12px] text-white">
+        {step}
+      </span>
+      <div className="min-w-0">
+        <h2 className="text-[17px] uppercase leading-7 tracking-[0.06em] text-black sm:text-[18px]">{title}</h2>
+        {note ? <p className="mt-0.5 text-[12px] leading-relaxed text-black/50">{note}</p> : null}
+      </div>
+    </div>
+  )
+}
+
+/** Bag › Details › Payment progress shown above the form. */
+function CheckoutSteps({ step, onDetails }: { step: "details" | "payment"; onDetails: () => void }) {
+  const itemClass = "uppercase tracking-[0.08em]"
+  return (
+    <ol className="flex flex-wrap items-center gap-2 text-[11px] text-black/40 sm:text-[12px]">
+      <li className={itemClass}>Bag</li>
+      <li aria-hidden="true">/</li>
+      <li className={itemClass}>
+        {step === "payment" ? (
+          <button type="button" onClick={onDetails} className="uppercase tracking-[0.08em] text-black/60 underline-offset-4 hover:text-black hover:underline">
+            Details
+          </button>
+        ) : (
+          <span className="text-black" aria-current="step">Details</span>
+        )}
+      </li>
+      <li aria-hidden="true">/</li>
+      <li className={`${itemClass} ${step === "payment" ? "text-black" : ""}`} aria-current={step === "payment" ? "step" : undefined}>
+        Payment
+      </li>
+    </ol>
+  )
+}
 
 type PaymentChoice = "online" | "cod"
 
@@ -217,7 +257,9 @@ function PaymentSection({
   setMethod,
   onlinePaymentEnabled,
   isFreeOrder = false,
+  step,
 }: {
+  step: number
   method: PaymentChoice
   setMethod: (v: PaymentChoice) => void
   onlinePaymentEnabled: boolean
@@ -226,15 +268,8 @@ function PaymentSection({
   const page = usePageContent("checkoutPage")
 
   return (
-    <div className="space-y-6 pt-4">
-      <div className="space-y-3">
-        <h2 className="type-title text-black">
-          {page.text("payment", "heading")}
-        </h2>
-        <p className="text-[12px] uppercase tracking-[0.04em] text-black/50">
-          All transactions are secure and encrypted.
-        </p>
-      </div>
+    <div className="space-y-5">
+      <SectionHeading step={step} title={page.text("payment", "heading")} note="All transactions are secure and encrypted." />
 
       {isFreeOrder ? (
         <div className="border border-black/25 bg-black/[0.02] p-4">
@@ -302,9 +337,9 @@ function PaymentSection({
       )}
 
       {/* Security Badge */}
-      <div className="flex items-center gap-2 border border-black/15 bg-black/[0.02] px-4 py-3 text-[12px] text-black/75">
-        <Lock className="size-3.5 text-black/70" />
-        <span className="font-normal uppercase tracking-[0.04em]">Encrypted &amp; Secure Checkout</span>
+      <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.06em] text-black/55">
+        <Lock className="size-3.5" />
+        <span>Encrypted &amp; Secure Checkout</span>
       </div>
     </div>
   )
@@ -355,7 +390,7 @@ function CheckoutRightSummary({
   }
 
   return (
-    <aside className="border border-black/15 bg-white p-6 sm:p-7 lg:sticky lg:top-8">
+    <aside className="bg-brand-cream p-5 sm:p-7 lg:sticky lg:top-[calc(var(--main-navbar-height)+1.5rem)]">
       {/* Collapsible Shopping Bag Preview */}
       <div>
         <button
@@ -374,36 +409,38 @@ function CheckoutRightSummary({
         </button>
 
         {bagOpen && cart.length > 0 && (
-          <div className="mt-5 space-y-4 border-t border-black/15 pt-5">
+          <div className="mt-5 space-y-5 border-t border-black/10 pt-5">
             {cart.map((item) => (
               <div
                 key={`${item.id}-${item.size}`}
-                className="flex items-center gap-4"
+                className="flex items-start gap-4"
               >
-                <div className="relative size-16 shrink-0 overflow-hidden bg-neutral-100">
-                  <Image
-                    src={item.image}
-                    alt={item.alt || item.title || ""}
-                    fill
-                    sizes="64px"
-                    className="object-cover"
-                  />
-                  <span className="absolute right-0 top-0 flex size-4 items-center justify-center bg-black text-[11px] font-normal text-white">
+                <div className="relative h-21 w-16 shrink-0">
+                  <div className="relative size-full overflow-hidden bg-white">
+                    <Image
+                      src={item.image}
+                      alt={item.alt || item.title || ""}
+                      fill
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <span className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full bg-black text-[11px] font-normal text-white">
                     {item.quantity}
                   </span>
                 </div>
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <p className="truncate text-[12px] font-normal uppercase tracking-[0.04em] text-black">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="line-clamp-2 text-[13px] font-normal uppercase leading-snug tracking-[0.03em] text-black">
                     {item.title}
                   </p>
-                  <p className="text-[11px] uppercase tracking-[0.04em] text-black/55">
+                  <p className="text-[12px] leading-snug text-black/55">
                     {item.size}
                   </p>
                   {cartLineNotes(item).map((note) => (
                     <p key={note} className="text-[11px] text-black/55">{note}</p>
                   ))}
                 </div>
-                <p className="text-[13px] font-normal text-black">
+                <p className="shrink-0 text-[13px] font-normal text-black">
                   {formatPrice(parseAmount(item.price) * item.quantity)}
                 </p>
               </div>
@@ -413,7 +450,7 @@ function CheckoutRightSummary({
       </div>
 
       {/* Price breakdown */}
-      <div className="mt-6 space-y-3 border-t border-black/15 pt-5 text-[13px] tracking-[0.02em]">
+      <div className="mt-6 space-y-3 border-t border-black/10 pt-5 text-[13px] tracking-[0.02em]">
         <div className="flex items-center justify-between text-black/80">
           <span className="uppercase tracking-[0.04em]">Subtotal</span>
           <span>{formatPrice(subtotal)}</span>
@@ -448,7 +485,7 @@ function CheckoutRightSummary({
 
         <div className="flex items-center justify-between text-black/80">
           <span className="uppercase tracking-[0.04em]">GST (Taxes)</span>
-          <span className="text-black/60 font-mono text-[12px]">
+          <span className="text-[12px] text-black/55">
             Included ({formatPrice(Math.max(0, Math.round(((subtotal - totalDiscount) * 12) / 112)))})
           </span>
         </div>
@@ -463,7 +500,7 @@ function CheckoutRightSummary({
 
       {/* Promo Code Accordion */}
       {page.show("promo") ? (
-        <div className="mt-5 border-t border-black/15 pt-4">
+        <div className="mt-5 border-t border-black/10 pt-4">
           <button
             type="button"
             onClick={() => setPromoOpen((p) => !p)}
@@ -483,7 +520,7 @@ function CheckoutRightSummary({
           {promoOpen && (
             <div className="mt-3">
               {appliedPromo ? (
-                <div className="flex items-center justify-between border border-black/25 bg-neutral-50 px-3.5 py-3">
+                <div className="flex items-center justify-between border border-black/15 bg-white px-3.5 py-3">
                   <div className="flex items-center gap-2.5">
                     <CheckCircle2 className="size-4 text-black" />
                     <div>
@@ -511,7 +548,7 @@ function CheckoutRightSummary({
                     onChange={(e) => setInputCode(e.target.value.toUpperCase())}
                     placeholder="Enter coupon code"
                     disabled={isApplyingPromo}
-                    className="flex-1 border border-black/25 px-3 py-2 text-[12px] uppercase tracking-[0.04em] placeholder:normal-case placeholder:text-black/35 focus:border-black focus:outline-none disabled:opacity-50"
+                    className="h-11 min-w-0 flex-1 border border-black/20 bg-white px-3 text-[12px] uppercase tracking-[0.04em] placeholder:normal-case placeholder:text-black/35 focus:border-black focus:outline-none disabled:opacity-50"
                   />
                   <button
                     type="submit"
@@ -537,16 +574,17 @@ function CheckoutRightSummary({
           <span className="text-[15px] font-normal uppercase tracking-[0.04em] text-black">
             Total
           </span>
-          <span className="text-[22px] font-normal tracking-[0.02em] text-black">
+          <span className="text-[24px] font-normal tracking-[0.02em] text-black">
             {formatPrice(total)}
           </span>
         </div>
+        <p className="mt-1 text-right text-[11px] text-black/45">Inclusive of all taxes</p>
 
       </div>
 
       {/* Authenticity & Perks */}
       {page.show("trust") && page.lines("trust", "lines").length > 0 ? (
-        <div className="mt-8 space-y-2 border-t border-black/15 pt-5 text-center text-[11px] uppercase tracking-[0.04em] text-black/55">
+        <div className="mt-6 space-y-2 border-t border-black/10 pt-5 text-center text-[11px] uppercase tracking-[0.04em] text-black/55">
           {page.lines("trust", "lines").map((line, index) =>
             index === 0 ? (
               <div key={line} className="flex items-center justify-center gap-1.5 text-black/80 font-normal">
@@ -568,7 +606,45 @@ function CheckoutRightSummary({
 ───────────────────────────────────────────── */
 export function CheckoutPage({ onlinePaymentEnabled }: { onlinePaymentEnabled: boolean }) {
   const page = usePageContent("checkoutPage")
-  const { cart, isLoaded, clearCart } = useCart()
+  const { cart, isLoaded, clearCart, setLineArtwork } = useCart()
+  const [uploadingArtwork, setUploadingArtwork] = useState(false)
+
+  // Frame counts read from each product on the server (staff-set count,
+  // description…), so every bag line shows one upload per frame — including
+  // lines added before the count was saved with the bag.
+  const slotLines = cart
+    .filter((item) => !item.custom)
+    .map((item) => ({ productId: cartProductId(item), size: item.size }))
+  const slotLinesKey = JSON.stringify(slotLines)
+  const [serverSlots, setServerSlots] = useState<{ key: string; slots: Record<string, ArtworkSlots> } | null>(null)
+  useEffect(() => {
+    if (!isLoaded || slotLines.length === 0) return
+    let cancelled = false
+    getArtworkSlotsAction(slotLines).then((slots) => {
+      if (!cancelled) setServerSlots({ key: slotLinesKey, slots })
+    })
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- slotLinesKey captures slotLines
+  }, [isLoaded, slotLinesKey])
+  const slotsReady = slotLines.length === 0 || serverSlots !== null
+
+  // Bag lines that can take the shopper's own artwork (one file per frame).
+  const artworkLines = slotsReady
+    ? cart.flatMap((item, index) => {
+        const slots = serverSlots?.slots[`${cartProductId(item)}|${item.size}`] ?? cartLineArtworkSlots(item)
+        return slots.mode === "none" ? [] : [{ item, index, slots }]
+      })
+    : []
+
+  /** Artwork is required at checkout: every frame of a fixed set, at least one file for a flexible set. */
+  const artworkNeeded = (slots: (typeof artworkLines)[number]["slots"]) => (slots.mode === "fixed" ? slots.count : 1)
+  const missingArtworkLines = artworkLines.filter(
+    ({ item, slots }) => (item.artwork?.length ?? 0) < artworkNeeded(slots),
+  )
+  // Highlight the missing uploads only after the shopper has tried to continue.
+  const [artworkAttempted, setArtworkAttempted] = useState(false)
 
   // Form State
   const [email, setEmail] = useState("")
@@ -650,6 +726,26 @@ export function CheckoutPage({ onlinePaymentEnabled }: { onlinePaymentEnabled: b
 
   const handleContinueToPayment = (e: React.FormEvent) => {
     e.preventDefault()
+    if (uploadingArtwork) {
+      toast.error("Please wait for your artwork to finish uploading.")
+      return
+    }
+    if (!slotsReady) {
+      toast.error("Just a moment – loading your frames.")
+      return
+    }
+    if (missingArtworkLines.length > 0) {
+      setArtworkAttempted(true)
+      const { item, slots } = missingArtworkLines[0]
+      const needed = artworkNeeded(slots)
+      toast.error(
+        needed > 1
+          ? `Please upload all ${needed} artwork files for "${item.title}" to continue.`
+          : `Please upload your artwork for "${item.title}" to continue.`,
+      )
+      document.getElementById("checkout-artwork")?.scrollIntoView({ behavior: "smooth", block: "start" })
+      return
+    }
     const phoneCheck = validatePhoneNumber(phone)
     if (!phoneCheck.isValid && phoneCheck.error) {
       toast.error(phoneCheck.error)
@@ -673,6 +769,13 @@ export function CheckoutPage({ onlinePaymentEnabled }: { onlinePaymentEnabled: b
 
   const handlePlaceOrder = async () => {
     if (isSubmitting) return
+
+    if (!slotsReady || missingArtworkLines.length > 0) {
+      setArtworkAttempted(true)
+      setStep("details")
+      toast.error("Please upload your artwork for every frame before placing the order.")
+      return
+    }
 
     if (!email || !firstName || !address || !city || !state || !pincode || !phone) {
       toast.error("Please fill in all required shipping details.")
@@ -956,30 +1059,24 @@ export function CheckoutPage({ onlinePaymentEnabled }: { onlinePaymentEnabled: b
     <main className="flex-1 bg-white text-black">
       {/* ─── MAIN TWO-COLUMN CHECKOUT BODY ─── */}
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start xl:gap-16">
+        {/* Page header */}
+        <header className="mb-8 border-b border-black/10 pb-6 sm:mb-10">
+          <h1 className="type-title">Checkout</h1>
+          <div className="mt-3">
+            <CheckoutSteps step={step} onDetails={() => setStep("details")} />
+          </div>
+        </header>
+
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start xl:gap-16">
 
           {/* ─── LEFT COLUMN: Steps Form ─── */}
           <div className="space-y-10">
 
-
-            {/* Back button if in payment step */}
-            {step === "payment" && (
-              <button
-                type="button"
-                onClick={() => setStep("details")}
-                className="inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.04em] text-black/60 transition-colors hover:text-black"
-              >
-                <ArrowLeft className="size-3.5" /> Back to Shipping Details
-              </button>
-            )}
-
             {step === "details" ? (
               <form onSubmit={handleContinueToPayment} className="space-y-10">
                 {/* 1. Email Address */}
-                <section className="space-y-4">
-                  <h2 className="type-title text-black">
-                    {page.text("contact", "heading")}
-                  </h2>
+                <section className="space-y-5">
+                  <SectionHeading step={1} title={page.text("contact", "heading")} />
                   <FloatingField
                     id="email"
                     label="Email *"
@@ -1011,17 +1108,12 @@ export function CheckoutPage({ onlinePaymentEnabled }: { onlinePaymentEnabled: b
                 </section>
 
                 {/* 2. Shipping To */}
-                <section className="space-y-4">
-                  <div>
-                    <h2 className="type-title text-black">
-                      {page.text("shipping", "heading")}
-                    </h2>
-                    {page.text("shipping", "note") ? (
-                      <p className="mt-1 text-[12px] uppercase tracking-[0.04em] text-black/50">
-                        {page.text("shipping", "note")}
-                      </p>
-                    ) : null}
-                  </div>
+                <section className="space-y-5 border-t border-black/10 pt-10">
+                  <SectionHeading
+                    step={2}
+                    title={page.text("shipping", "heading")}
+                    note={page.text("shipping", "note") || undefined}
+                  />
 
                   <div className="space-y-3.5">
                     <div className="grid grid-cols-2 gap-3.5">
@@ -1120,20 +1212,98 @@ export function CheckoutPage({ onlinePaymentEnabled }: { onlinePaymentEnabled: b
                   </div>
                 </section>
 
+                {/* 3. Your artwork: upload or change files for every frame in the bag */}
+                {artworkLines.length > 0 ? (
+                  <section id="checkout-artwork" className="scroll-mt-[calc(var(--main-navbar-height)+1.5rem)] space-y-5 border-t border-black/10 pt-10">
+                    <SectionHeading
+                      step={3}
+                      title="Your artwork *"
+                      note="Upload a photo or artwork for every frame – we print and frame exactly what you send."
+                    />
+                    <div className="space-y-4">
+                      {artworkLines.map(({ item, index, slots }) => {
+                        const missing = artworkAttempted && (item.artwork?.length ?? 0) < artworkNeeded(slots)
+                        return (
+                        <div
+                          key={`${cartProductId(item)}|${item.size}|${index}`}
+                          className={`flex gap-4 p-4 ${missing ? "bg-red-50 ring-1 ring-red-300" : "bg-brand-cream/60"}`}
+                        >
+                          <div className="relative h-16 w-12 shrink-0 overflow-hidden bg-white">
+                            <Image src={item.image} alt="" fill sizes="48px" className="object-cover" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <ArtworkUploads
+                              compact
+                              legend={
+                                <span className="block">
+                                  <span className="block truncate text-[13px] uppercase tracking-[0.03em] text-black">{item.title}</span>
+                                  {item.size ? (
+                                    <span className="block truncate text-[12px] text-black/50">{item.size}</span>
+                                  ) : null}
+                                </span>
+                              }
+                              slots={slots}
+                              value={item.artwork ?? []}
+                              onChange={(files) => setLineArtwork(item.id, item.size, files)}
+                              onBusy={setUploadingArtwork}
+                            />
+                            {missing ? (
+                              <p role="alert" className="mt-2 text-[12px] text-red-700">
+                                {artworkNeeded(slots) > 1
+                                  ? `Add a file for each of the ${artworkNeeded(slots)} frames to continue.`
+                                  : "Add your artwork to continue."}
+                              </p>
+                            ) : null}
+                          </div>
+                        </div>
+                        )
+                      })}
+                    </div>
+                  </section>
+                ) : null}
+
                 {/* Continue to Payment CTA */}
-                <div>
+                <div className="border-t border-black/10 pt-8">
                   <button
                     type="submit"
-                    className="flex h-12 w-full items-center justify-center bg-black text-[14px] font-normal uppercase tracking-[0.04em] text-white transition-opacity hover:opacity-90 active:scale-[0.99]"
+                    disabled={uploadingArtwork || !slotsReady}
+                    className="flex h-13 w-full items-center justify-center bg-black text-[14px] font-normal uppercase tracking-[0.04em] text-white transition-opacity hover:opacity-90 active:scale-[0.99] disabled:opacity-50"
                   >
-                    Continue to Payment
+                    {uploadingArtwork ? "Uploading artwork…" : "Continue to Payment"}
                   </button>
                 </div>
               </form>
             ) : (
               /* Step 2: Payment View */
               <div className="space-y-8">
+                {/* Recap of the details step, Shopify-style */}
+                <div className="divide-y divide-black/10 border border-black/15 text-[13px]">
+                  {[
+                    { label: "Contact", value: email },
+                    {
+                      label: "Ship to",
+                      value: [address, apartment, `${city}, ${state} ${pincode}`].filter(Boolean).join(", "),
+                    },
+                    { label: "Phone", value: phone },
+                  ].map((row) => (
+                    <div key={row.label} className="flex items-start gap-4 px-4 py-3.5">
+                      <span className="w-16 shrink-0 text-[11px] uppercase tracking-[0.06em] text-black/45 sm:w-20">
+                        {row.label}
+                      </span>
+                      <span className="min-w-0 flex-1 wrap-break-word text-black">{row.value}</span>
+                      <button
+                        type="button"
+                        onClick={() => setStep("details")}
+                        className="shrink-0 text-[12px] text-black/60 underline underline-offset-4 hover:text-black"
+                      >
+                        Change
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
                 <PaymentSection
+                  step={artworkLines.length > 0 ? 4 : 3}
                   method={paymentChoice}
                   setMethod={setPaymentChoice}
                   onlinePaymentEnabled={onlinePaymentEnabled}
@@ -1144,7 +1314,7 @@ export function CheckoutPage({ onlinePaymentEnabled }: { onlinePaymentEnabled: b
                   type="button"
                   disabled={isSubmitting}
                   onClick={handlePlaceOrder}
-                  className="flex h-12 w-full items-center justify-center gap-2 bg-black text-[14px] font-normal uppercase tracking-[0.04em] text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+                  className="flex h-13 w-full items-center justify-center gap-2 bg-black text-[14px] font-normal uppercase tracking-[0.04em] text-white transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -1164,7 +1334,7 @@ export function CheckoutPage({ onlinePaymentEnabled }: { onlinePaymentEnabled: b
 
             {/* Footer Trust and Legal */}
             {page.show("footerLinks") ? (
-            <div className="border-t border-black/15 pt-8 space-y-3 text-[12px] uppercase tracking-[0.04em] text-black/55">
+            <div className="space-y-3 border-t border-black/10 pt-8 text-[12px] uppercase tracking-[0.04em] text-black/55">
               <p>
                 {page.text("footerLinks", "returns")} ·{" "}
                 <Link href="/returns-policy" className="underline hover:text-black">

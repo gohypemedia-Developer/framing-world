@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache"
 import { after } from "next/server"
 import { z } from "zod"
 
+import type { ArtworkSlots } from "@/lib/artwork"
+import { getArtworkSlotsForLines } from "@/lib/server/dal/products"
 import { formatOrderReference } from "@/lib/checkout-rules"
 import { notifyOrderEvent } from "@/lib/server/notifications"
 import {
@@ -332,4 +334,20 @@ export async function validateWhatsAppCheckoutAction(input: unknown) {
     }
   }
   return { success: true, data: result.data }
+}
+
+const artworkSlotsLinesSchema = z
+  .array(z.object({ productId: z.string().trim().min(1).max(200), size: z.string().max(200) }))
+  .max(50)
+
+/** Upload count per bag line ("productId|size" → slots), read from the product itself. */
+export async function getArtworkSlotsAction(lines: unknown): Promise<Record<string, ArtworkSlots>> {
+  const parsed = artworkSlotsLinesSchema.safeParse(lines)
+  if (!parsed.success) return {}
+  try {
+    return await getArtworkSlotsForLines(parsed.data)
+  } catch (error) {
+    console.error("Could not load artwork slots", error)
+    return {}
+  }
 }

@@ -17,10 +17,26 @@ const videoUrl = z
     "Use an https:// link or a path on this site.",
   )
 
+/** The studio's framing steps, in order: [title, description]. */
+export const FRAMING_STEPS: ReadonlyArray<readonly [string, string]> = [
+  ["Consultation", "We discuss your artwork, its setting and how you want to display it."],
+  ["Artwork selection", "Choose your photograph, print or original artwork and confirm its dimensions."],
+  ["Glass & mount", "Compare glazing, mount tones and preservation options with the studio."],
+  ["Artwork handling", "The artwork is inspected and carefully prepared for mounting."],
+  ["Mounting", "The artwork is positioned with a mounting method suited to its material."],
+  ["Glass cutting", "Glazing is cut to the frame dimensions and checked before assembly."],
+  ["Framing", "The frame, glazing, artwork, mount, back mount and back board come together."],
+  ["Finishing", "Corners, surfaces and hanging fittings receive a final inspection."],
+  ["Professional packing", "Protective wrapping and edge protection prepare the piece for travel."],
+  ["Final dispatch", "Your finished piece is packed and handed over for delivery."],
+]
+
 export const processVideoSchema = z.object({
   title: z.string().trim().min(1, "Give the video a title.").max(120),
   url: videoUrl,
   caption: z.string().trim().max(300).default(""),
+  /** Step title this video belongs to ("" = a general studio video). */
+  step: z.string().trim().max(60).default(""),
 })
 export type ProcessVideo = z.infer<typeof processVideoSchema>
 

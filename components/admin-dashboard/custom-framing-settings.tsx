@@ -12,7 +12,7 @@ import {
   mountRateKey,
   type FramingSettings,
 } from "@/lib/custom-framing"
-import type { FramingProcessContent, ProcessVideo } from "@/lib/framing-process"
+import { FRAMING_STEPS, type FramingProcessContent, type ProcessVideo } from "@/lib/framing-process"
 
 const input =
   "h-9 w-full rounded-md border border-black/15 bg-white px-2.5 text-sm outline-none transition focus:border-black focus-visible:ring-2 focus-visible:ring-black/10"
@@ -246,7 +246,7 @@ export function CustomFramingSettings({
         <section className={card} aria-labelledby="videos-heading">
           <h2 id="videos-heading" className="flex items-center gap-2 text-sm font-semibold"><Video className="size-4" /> Process of framing videos</h2>
           <p className="mt-1 text-xs text-black/55">
-            Shown on the Process of Framing page and the home page. Paste a YouTube link or a direct .mp4 / .webm link. With no videos, the animated step guide is shown on its own.
+            Shown in the "Art of framing" section on the home page. Paste a YouTube link or a direct .mp4 / .webm link. Link a video to a step to play it when that step is picked; general videos play for the other steps. With no videos, the layer diagram is shown.
           </p>
           <div className="mt-3 space-y-3">
             {videos.map((video, index) => (
@@ -254,11 +254,12 @@ export function CustomFramingSettings({
                 <label className={label}>Title<input className={`${input} mt-1`} maxLength={120} value={video.title} onChange={(e) => updateVideo(index, { title: e.target.value })} /></label>
                 <label className={label}>Video link<input className={`${input} mt-1`} maxLength={500} placeholder="https://www.youtube.com/watch?v=…" value={video.url} onChange={(e) => updateVideo(index, { url: e.target.value })} /></label>
                 <button type="button" aria-label={`Remove video ${index + 1}`} onClick={() => setVideos(videos.filter((_, i) => i !== index))} className="inline-flex size-9 items-center justify-center self-end rounded-md text-black/60 hover:bg-black/5"><Trash2 className="size-4" /></button>
-                <label className={`${label} sm:col-span-3`}>Caption (optional)<input className={`${input} mt-1`} maxLength={300} value={video.caption} onChange={(e) => updateVideo(index, { caption: e.target.value })} /></label>
+                <label className={`${label} sm:col-span-2`}>Caption (optional)<input className={`${input} mt-1`} maxLength={300} value={video.caption} onChange={(e) => updateVideo(index, { caption: e.target.value })} /></label>
+                <label className={label}>Show with step<select className={`${input} mt-1`} value={video.step ?? ""} onChange={(e) => updateVideo(index, { step: e.target.value })}><option value="">General (all steps)</option>{FRAMING_STEPS.map(([title]) => <option key={title} value={title}>{title}</option>)}</select></label>
               </div>
             ))}
             {videos.length < 12 ? (
-              <button type="button" onClick={() => setVideos([...videos, { title: "", url: "", caption: "" }])} className="inline-flex h-8 items-center gap-1 rounded-md bg-black/[0.06] px-2.5 text-xs font-medium hover:bg-black/10"><Plus className="size-3.5" /> Add video</button>
+              <button type="button" onClick={() => setVideos([...videos, { title: "", url: "", caption: "", step: "" }])} className="inline-flex h-8 items-center gap-1 rounded-md bg-black/[0.06] px-2.5 text-xs font-medium hover:bg-black/10"><Plus className="size-3.5" /> Add video</button>
             ) : null}
           </div>
         </section>

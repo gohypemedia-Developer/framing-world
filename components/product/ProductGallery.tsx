@@ -23,7 +23,9 @@ export function ProductGallery({
   }
 
   return (
-    <div className="w-full min-w-0 overflow-hidden">
+    // On desktop the gallery sticks below the navbar while the details column
+    // on the right scrolls past it.
+    <div className="w-full min-w-0 overflow-hidden lg:sticky lg:top-[calc(var(--main-navbar-height)+1rem)] lg:self-start">
       {/* Mobile Swipeable Gallery (< md) */}
       <div className="relative block w-full min-w-0 overflow-hidden md:hidden">
         <div

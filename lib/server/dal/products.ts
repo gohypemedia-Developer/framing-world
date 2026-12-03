@@ -11,6 +11,7 @@ import {
 } from "@/lib/product-page-content"
 import { getSiteContent } from "@/lib/server/dal/site-content"
 import { buildOptionGroups, cardSizes, priceBySize, readVariantChoices } from "@/lib/product-options"
+import { artworkSlots, type ArtworkSlots } from "@/lib/artwork"
 
 function imageUrl(objectKey: string) {
   if (objectKey.startsWith("/")) {
@@ -707,4 +708,39 @@ export async function listProductOptionsForAdmin(): Promise<AdminProductOption[]
     orderBy: { title: "asc" },
     select: { id: true, title: true, status: true },
   })
+}
+
+/**
+ * How many artwork uploads each bag line takes, using the product's own data
+ * (staff-set frame count, description, short name). Keyed by "productId|size".
+ * Lines whose product no longer exists are left out.
+ */
+export async function getArtworkSlotsForLines(
+  lines: Array<{ productId: string; size: string }>,
+): Promise<Record<string, ArtworkSlots>> {
+  const ids = [...new Set(lines.map((line) => line.productId))]
+  if (ids.length === 0) return {}
+  const products = await getPrisma().product.findMany({
+    where: { id: { in: ids }, status: "ACTIVE" },
+    select: { id: true, title: true, slug: true, description: true, pageContent: true, category: { select: { name: true } } },
+  })
+  const byId = new Map(products.map((product) => [product.id, product]))
+  const result: Record<string, ArtworkSlots> = {}
+  for (const line of lines) {
+    const product = byId.get(line.productId)
+    if (!product) continue
+    const content = parseProductPageContent(product.pageContent)
+    result[`${line.productId}|${line.size}`] = artworkSlots(
+      {
+        slug: product.slug,
+        title: product.title,
+        description: product.description ?? "",
+        editLabel: content.shortName || product.category?.name || "",
+        artworkCount: content.artworkCount,
+      },
+      // A "Set of N" option picked by the shopper is part of the line's size label.
+      { size: line.size },
+    )
+  }
+  return result
 }

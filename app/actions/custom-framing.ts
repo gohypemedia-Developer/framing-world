@@ -30,7 +30,6 @@ export async function saveCustomFramingAction(input: unknown): Promise<CustomFra
 
     revalidatePath("/products/custom-mount-board")
     revalidatePath("/products/custom-stretcher")
-    revalidatePath("/pages/process-of-framing")
     revalidatePath("/")
     revalidatePath("/dashboard/products/custom-framing")
     return { success: true }

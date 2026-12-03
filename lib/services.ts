@@ -68,11 +68,4 @@ export const STUDIO_SERVICES: StudioService[] = [
     image: "/images/pages/archivalprinting/photorag_bf3afa16-7fde-4d8b-a526-abdf87dc99b3.jpg",
     featured: false,
   },
-  {
-    title: "Process of Framing",
-    text: "From consultation to dispatch: see how every piece is framed in our studio.",
-    href: "/pages/process-of-framing",
-    image: "/images/home/home-consultation.jpg",
-    featured: false,
-  },
 ]

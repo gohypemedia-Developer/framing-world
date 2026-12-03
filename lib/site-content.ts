@@ -240,7 +240,6 @@ export const DEFAULT_FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Custom Mount Board", href: "/products/custom-mount-board" },
       { label: "Custom Stretcher", href: "/products/custom-stretcher" },
       { label: "Mount Cutting", href: "/pages/mountcuttingservice" },
-      { label: "Process of Framing", href: "/pages/process-of-framing" },
       { label: "Our Gallery", href: "/pages/gallery" },
     ],
   },
@@ -301,13 +300,11 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       { label: "Custom Mount Board", href: "/products/custom-mount-board" },
       { label: "Custom Stretcher", href: "/products/custom-stretcher" },
       { label: "Mount Cutting", href: "/pages/mountcuttingservice" },
-      { label: "Process of Framing", href: "/pages/process-of-framing" },
     ],
     // Column 3: Company.
     menFeatured: [
       { label: "About", href: "/pages/about-us" },
       { label: "Gallery", href: "/pages/gallery" },
-      { label: "Framing Process", href: "/pages/process-of-framing" },
       { label: "FAQs", href: "/pages/faqs" },
       { label: "Contact", href: "/contact" },
     ],

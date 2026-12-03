@@ -1412,21 +1412,6 @@
             "alt": ""
           }
         ]
-      },
-      {
-        "id": "image_content_qz7iCf",
-        "blocks": [
-          {
-            "type": "image",
-            "src": "/images/pages/mountcuttingservice/d_1.webp",
-            "alt": ""
-          },
-          {
-            "type": "image",
-            "src": "/images/pages/mountcuttingservice/c_1.webp",
-            "alt": ""
-          }
-        ]
       }
     ]
   },

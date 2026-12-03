@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { Check } from "lucide-react"
 
 import { imageSize, type ContentBlock } from "@/lib/framingworld-content"
 import { cn } from "@/lib/utils"
@@ -107,9 +108,12 @@ export function RichBlocks({
   uppercaseHeadings = false,
   className,
   imageSizes,
+  checklist = false,
 }: {
   blocks: ContentBlock[]
   uppercaseHeadings?: boolean
+  /** Lists as tick-marked rows (service pages) instead of bullets. */
+  checklist?: boolean
   className?: string
   /** `sizes` attribute for images inside the content column. */
   imageSizes?: string
@@ -141,6 +145,20 @@ export function RichBlocks({
               </p>
             )
           case "list":
+            if (checklist) {
+              return (
+                <ul key={index} className="grid gap-2 sm:grid-cols-2">
+                  {block.items.map((item, itemIndex) => (
+                    <li key={itemIndex} className="flex items-start gap-3 bg-brand-cream px-4 py-3 text-[14px] leading-snug text-black sm:text-[15px]">
+                      <Check className="mt-0.5 size-4 shrink-0 text-brand-cta" strokeWidth={2} aria-hidden="true" />
+                      <span>
+                        <InlineText text={item} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )
+            }
             return (
               <ul key={index} className="list-disc space-y-2 pl-5 marker:text-brand-cta">
                 {block.items.map((item, itemIndex) => (

@@ -13,6 +13,8 @@ import { listPublishedProducts } from "@/lib/store/catalog"
 export const metadata: Metadata = {
   title: "Shop All | Framing World",
   description: "Shop every Framing World product: custom photo frames, wall galleries, fine art and acrylic prints, canvas printing and mouldings.",
+  // /shop and /collections/shop show the same page; search engines index one.
+  alternates: { canonical: "/collections/shop" },
 }
 
 export const dynamic = "force-dynamic"

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react"
 import { ProductCard } from "@/components/product/productData"
-import type { ArtworkAttachment } from "@/lib/artwork"
+import { artworkSlots, type ArtworkAttachment, type ArtworkSlots } from "@/lib/artwork"
 import { isMoulding, type FramingInput } from "@/lib/custom-framing"
 
 export type CartItem = ProductCard & {
@@ -12,13 +12,24 @@ export type CartItem = ProductCard & {
   productId?: string
   /** Customer artwork, one file per frame. */
   artwork?: ArtworkAttachment[]
+  /** How many artwork files this line takes, worked out on the product page. */
+  artworkSlots?: ArtworkSlots
   /** Made-to-measure mount board / stretcher configuration; priced on the server. */
   custom?: FramingInput
   /** Extra line shown under the title (e.g. custom dimensions). */
   detail?: string
 }
 
-export type CartLineExtras = Pick<CartItem, "artwork" | "custom" | "detail">
+export type CartLineExtras = Pick<CartItem, "artwork" | "artworkSlots" | "custom" | "detail">
+
+/**
+ * Artwork uploads a cart line accepts. Uses what the product page stored;
+ * older lines (or ones added from a product card) fall back to the title/slug.
+ */
+export function cartLineArtworkSlots(item: CartItem): ArtworkSlots {
+  if (item.custom) return { mode: "none" }
+  return item.artworkSlots ?? artworkSlots({ slug: item.slug, title: item.title })
+}
 
 /** Custom dimensions and/or attached artwork, for showing under a cart line. */
 export function cartLineNotes(item: CartItem): string[] {
@@ -42,6 +53,8 @@ type CartContextType = {
   addToCart: (product: ProductCard, size: string, extras?: CartLineExtras) => void
   removeFromCart: (id: string, size: string) => void
   updateQuantity: (id: string, size: string, quantity: number) => void
+  /** Attach (or clear) the shopper's artwork on a line already in the bag. */
+  setLineArtwork: (id: string, size: string, artwork: ArtworkAttachment[]) => void
   clearCart: () => void
   totalItems: number
 }
@@ -90,7 +103,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         product.priceBySize?.[resolvedSize] ??
         (product.price && product.price !== "N/A" ? product.price : "₹0"),
       image: product.image || "/images/home/tile-best-selling-frames.jpg",
-    }
+      ...(extras.artworkSlots ? { artworkSlots: extras.artworkSlots } : {}),
+    } as ProductCard
 
     // Lines with the shopper's own files never merge with other lines; custom
     // sizes merge only with the identical configuration.
@@ -138,6 +152,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     })
   }
 
+  const setLineArtwork = (id: string, size: string, artwork: ArtworkAttachment[]) => {
+    setCart((prev) =>
+      prev.map((item) => {
+        if (item.id !== id || item.size !== size) return item
+        if (artwork.length === 0) return { ...item, artwork: undefined }
+        // A plain line gets its own id once it carries files, so a later
+        // add-to-cart of the same product doesn't merge into it.
+        return item.productId
+          ? { ...item, artwork }
+          : { ...item, id: `${item.id}#${crypto.randomUUID()}`, productId: item.id, artwork }
+      }),
+    )
+  }
+
   const clearCart = () => {
     setCart([])
   }
@@ -145,7 +173,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const totalItems = cart.reduce((total, item) => total + item.quantity, 0)
 
   return (
-    <CartContext.Provider value={{ cart, isLoaded, isCartOpen, setIsCartOpen, addToCart, removeFromCart, updateQuantity, clearCart, totalItems }}>
+    <CartContext.Provider value={{ cart, isLoaded, isCartOpen, setIsCartOpen, addToCart, removeFromCart, updateQuantity, setLineArtwork, clearCart, totalItems }}>
       {children}
     </CartContext.Provider>
   )
