@@ -24,6 +24,19 @@ const nextConfig: NextConfig = {
       })),
     ];
   },
+  // Routes that resolve paths under `public/` via process.cwd() make the file
+  // tracer copy the whole public folder (~240 MB) into their serverless
+  // functions. Those assets are served from the CDN, so keep them out of the
+  // traces — otherwise Vercel can't group functions and exceeds plan limits.
+  outputFileTracingExcludes: {
+    "/*": [
+      "public/images/**/*",
+      "public/framing_frames_jpg_1920_full_quality/**/*",
+      "public/framing_world_webp_frames/**/*",
+      "public/fonts/**/*",
+      "public/brand/**/*",
+    ],
+  },
   turbopack: {
     root: path.resolve(__dirname),
   },
