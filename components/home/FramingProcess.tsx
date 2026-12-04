@@ -44,7 +44,7 @@ const LAYERS = [
   { name: "Frame", detail: "Wooden or synthetic moulding", color: "#b69562", outline: true },
   { name: "Glazing (glass)", detail: "Normal, anti-reflective or acrylic", color: "rgba(220,240,240,.35)" },
   { name: "Mount", detail: "Bevel-cut window board", color: "#f4ecda" },
-  { name: "Artwork", detail: "Your print, photo or original", color: "#476d60" },
+  { name: "Artwork", detail: "Your print, photo or original", color: "#4a6a8a" },
   { name: "Back mount", detail: "Acid-free support board", color: "#d0c4aa" },
   { name: "Back board", detail: "Rigid backing with hanging fittings", color: "#71624c" },
 ] as const
@@ -121,7 +121,7 @@ function VideoList({ videos, active, onPick }: { videos: ProcessVideo[]; active:
             type="button"
             aria-pressed={index === active}
             onClick={() => onPick(index)}
-            className={`border px-3 py-1.5 text-[13px] transition-colors ${index === active ? "border-white bg-white text-[#172e2b]" : "border-white/25 hover:bg-white/10"}`}
+            className={`border px-3 py-1.5 text-[13px] transition-colors ${index === active ? "border-white bg-white text-[#203b59]" : "border-white/25 hover:bg-white/10"}`}
           >
             {item.title}
           </button>
@@ -142,7 +142,7 @@ export function FramingProcess({ full = false, videos = [] }: { full?: boolean; 
   const video = stepVideo ?? general[Math.min(generalIndex, general.length - 1)]
 
   return (
-    <section id="framing-process" className="scroll-mt-[var(--main-navbar-height)] bg-[#172e2b] px-5 py-16 text-white sm:px-10 lg:py-24" aria-label="Process of framing">
+    <section id="framing-process" className="scroll-mt-[var(--main-navbar-height)] bg-[#203b59] px-5 py-16 text-white sm:px-10 lg:py-24" aria-label="Process of framing">
       <div className="mx-auto max-w-7xl">
         <p className="text-sm uppercase tracking-widest text-white/65">Inside the studio</p>
         {full ? <h1 className="type-title mt-4">The art of framing</h1> : <h2 className="type-title mt-4">The art of framing</h2>}
@@ -150,7 +150,7 @@ export function FramingProcess({ full = false, videos = [] }: { full?: boolean; 
         <div className="mt-10 grid gap-10 lg:grid-cols-2">
           <div>
             <figure>
-              <div className="relative aspect-video overflow-hidden bg-[#203e39]">
+              <div className="relative aspect-video overflow-hidden bg-[#2b4764]">
                 {video ? <VideoPlayer video={video} /> : <LayerDiagram stepTitle={stepTitle} />}
               </div>
               {video ? (
@@ -173,7 +173,7 @@ export function FramingProcess({ full = false, videos = [] }: { full?: boolean; 
                   type="button"
                   aria-pressed={step === index}
                   onClick={() => setStep(index)}
-                  className={`flex min-h-12 items-baseline gap-2 border px-3 py-3 text-left text-sm transition-colors ${step === index ? "border-white bg-white text-[#172e2b]" : "border-white/25 hover:bg-white/10"}`}
+                  className={`flex min-h-12 items-baseline gap-2 border px-3 py-3 text-left text-sm transition-colors ${step === index ? "border-white bg-white text-[#203b59]" : "border-white/25 hover:bg-white/10"}`}
                 >
                   <span className="text-[11px] opacity-55">{String(index + 1).padStart(2, "0")}</span>
                   {title}

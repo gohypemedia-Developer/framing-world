@@ -1,8 +1,6 @@
 import type { Metadata } from "next"
 import Image from "next/image"
-import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ChevronRight } from "lucide-react"
 
 import { ProductGallery } from "@/components/product/ProductGallery"
 import { ProductHighlightsSection } from "@/components/product/ProductHighlightsSection"
@@ -39,12 +37,6 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   }
 }
 
-/** Breadcrumbs are set in normal case (Figma); product data is stored uppercase. */
-function toDisplayCase(label: string) {
-  if (label !== label.toUpperCase()) return label
-  return label.toLowerCase().replace(/(^|[\s(/-])(\p{L})/gu, (_, sep, char) => sep + char.toUpperCase())
-}
-
 export default async function Page(props: PageProps) {
   const product = await loadProduct(props)
 
@@ -61,34 +53,8 @@ export default async function Page(props: PageProps) {
       ) : null}
       <section className="relative w-full min-w-0 overflow-x-clip px-3 pb-10 pt-3 sm:px-6 sm:pb-16 sm:pt-5 lg:px-8 lg:pt-6">
         <div className="mx-auto w-full min-w-0 max-w-[1680px]">
-          <nav aria-label="Breadcrumb" className="overflow-x-auto scrollbar-none py-1 text-body text-ink-400">
-            <ol className="flex flex-wrap items-center gap-1 sm:gap-1.5">
-              {product.breadcrumb.map((crumb, index) => {
-                const isLast = index === product.breadcrumb.length - 1
-                const label = toDisplayCase(crumb.label)
 
-                return (
-                  <li key={crumb.label} className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
-                    {crumb.href && !isLast ? (
-                      <Link href={crumb.href} className="transition-colors hover:text-ink-800">
-                        {label}
-                      </Link>
-                    ) : (
-                      <span className={isLast ? "text-ink-800" : ""} aria-current={isLast ? "page" : undefined}>
-                        {label}
-                      </span>
-                    )}
-
-                    {!isLast ? (
-                      <ChevronRight className="size-3.5 shrink-0 text-ink-400" aria-hidden="true" />
-                    ) : null}
-                  </li>
-                )
-              })}
-            </ol>
-          </nav>
-
-          <div className="mt-3 sm:mt-5 grid w-full min-w-0 gap-6 sm:gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-10 xl:gap-14">
+          <div className="grid w-full min-w-0 gap-6 sm:gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-10 xl:gap-14">
             <ProductGallery images={product.gallery} />
             <ProductSummary product={product} />
           </div>

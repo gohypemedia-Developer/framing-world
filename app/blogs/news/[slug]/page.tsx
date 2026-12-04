@@ -47,13 +47,8 @@ export default async function BlogArticlePage({
   return (
     <main className="flex-1 bg-white text-black">
       <article className="mx-auto w-full max-w-[860px] px-4 pb-16 pt-12 sm:px-6 lg:pb-24 lg:pt-16">
-        <nav aria-label="Breadcrumb" className="text-[12px] uppercase tracking-[0.12em] text-ink-600">
-          <Link href="/" className="transition-colors hover:text-black">Home</Link>
-          <span className="mx-2">/</span>
-          <Link href="/blogs/news" className="transition-colors hover:text-black">Blog</Link>
-        </nav>
 
-        <h1 className="mt-6 font-heading text-[28px] leading-[1.2] text-black sm:text-[40px]">{article.title}</h1>
+        <h1 className="font-heading text-[28px] leading-[1.2] text-black sm:text-[40px]">{article.title}</h1>
         <p className="mt-4 text-[13px] font-medium uppercase leading-[1.4] tracking-[0.12em] text-ink-600">
           {formatArticleDate(article)} · {article.author}
         </p>

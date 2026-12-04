@@ -185,7 +185,7 @@ function CartItemRow({ item }: { item: CartItem }) {
       {/* Stock info and Actions row (underneath) */}
       <div className="mt-3.5 sm:mt-4 space-y-2">
         <p className="text-[12px] font-normal text-neutral-700">
-          <span className="text-emerald-700 font-normal">In Stock:</span> Ships in 1–2 business days
+          <span className="text-ink-900 font-normal">In Stock:</span> Ships in 1–2 business days
         </p>
 
         <div className="flex items-center gap-5 text-[12px] font-normal text-neutral-500">

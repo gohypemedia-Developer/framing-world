@@ -132,6 +132,11 @@ const HERO_IMAGES: Record<string, string> = {
   mountcuttingservice: "/images/pages/mountcuttingservice/b.webp",
 }
 
+/** Pages whose hero plays a looping video in place of the photo (the photo becomes its poster). */
+const HERO_VIDEOS: Record<string, string> = {
+  "about-us": "/videos/about-hero.mp4",
+}
+
 const WHATSAPP_URL = "https://wa.me/919810828566"
 
 function CtaButtons({ title, dark = false }: { title: string; dark?: boolean }) {
@@ -538,28 +543,40 @@ export default async function InfoPageRoute({
 
   const isService = !["about-us", "gallery"].includes(page.slug)
   const heroImage = HERO_IMAGES[page.slug] ?? page.image
+  const heroVideo = HERO_VIDEOS[page.slug]
 
   return (
     <main className="flex-1 bg-white text-black">
       {/* Hero: full-width split banner – text on a solid panel, photo beside it */}
-      {heroImage ? (
-        <header className="grid w-full bg-[#172e2b] text-white lg:min-h-[78svh] lg:grid-cols-2">
+      {heroVideo ? (
+        /* Full-bleed video hero with the title over it */
+        <header className="relative flex min-h-[70svh] w-full items-end overflow-hidden bg-black text-white lg:min-h-[85svh]">
+          <video
+            src={heroVideo}
+            poster={heroImage ?? undefined}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            className="absolute inset-0 size-full object-cover"
+          />
+          <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/45 to-transparent" aria-hidden="true" />
+          <div className="hero-rise relative w-full px-3 pb-12 pt-32 [text-shadow:0_1px_12px_rgba(0,0,0,0.45)] sm:px-6 sm:pb-16 lg:px-8 lg:pb-20 xl:px-16">
+            <h1 className="type-title text-white">{page.title}</h1>
+            {page.metaDescription ? (
+              <p className="mt-4 max-w-[640px] text-[15px] leading-[1.7] text-white/85 sm:text-[17px]">{page.metaDescription}</p>
+            ) : null}
+          </div>
+        </header>
+      ) : heroImage ? (
+        <header className="grid w-full bg-[#203b59] text-white lg:min-h-[78svh] lg:grid-cols-2">
           <div className="relative order-1 aspect-[16/10] overflow-hidden lg:order-2 lg:aspect-auto">
             <Image src={heroImage} alt={page.title} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="hero-settle object-cover" />
           </div>
           <div className="hero-rise order-2 flex flex-col justify-center px-3 py-12 sm:px-6 sm:py-16 lg:order-1 lg:px-8 lg:py-20 xl:pl-16 xl:pr-20">
-            <nav aria-label="Breadcrumb" className="text-[12px] uppercase tracking-[0.14em] text-white/60">
-              <Link href="/" className="hover:text-white">Home</Link>
-              <span className="mx-2" aria-hidden="true">/</span>
-              {isService ? (
-                <>
-                  <Link href="/services" className="hover:text-white">Services</Link>
-                  <span className="mx-2" aria-hidden="true">/</span>
-                </>
-              ) : null}
-              <span className="text-white">{page.navLabel || page.title}</span>
-            </nav>
-            <div className="mt-5">
+            <div>
               <h1 className="type-title text-white">{page.title}</h1>
               {page.metaDescription ? (
                 <p className="mt-4 max-w-[560px] text-[15px] leading-[1.7] text-white/80 sm:text-[17px]">{page.metaDescription}</p>
@@ -592,7 +609,7 @@ export default async function InfoPageRoute({
       />
 
       {/* Closing call to action */}
-      <section className="bg-[#172e2b] text-white">
+      <section className="bg-[#203b59] text-white">
         <div className="flex w-full flex-col items-start justify-between gap-6 px-3 py-14 sm:px-6 lg:flex-row lg:items-center lg:px-8 lg:py-20">
           <div data-reveal="up">
             <h2 className="font-heading text-[24px] leading-tight sm:text-[30px]">
