@@ -33,6 +33,7 @@ const nextConfig: NextConfig = {
       "public/images/**/*",
       "public/framing_frames_jpg_1920_full_quality/**/*",
       "public/framing_world_webp_frames/**/*",
+      "public/videos/**/*",
       "public/fonts/**/*",
       "public/brand/**/*",
     ],

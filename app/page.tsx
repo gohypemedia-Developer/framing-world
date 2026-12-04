@@ -14,6 +14,7 @@ import { LaunchOfferBar } from "@/components/home/LaunchOfferBar"
 import { FeatureBannerSection } from "@/components/home/FeatureBannerSection"
 import { TrendingSection } from "@/components/home/TrendingSection"
 import { SplitBannerSection } from "@/components/home/SplitBannerSection"
+import { ProcessVideoSection } from "@/components/home/ProcessVideoSection"
 import { listPublishedProducts } from "@/lib/store/catalog"
 import { getHomeBanners } from "@/lib/store/banners"
 
@@ -56,6 +57,7 @@ export default async function Home() {
       <MotionBannerSection banner={banners.middle} />
       <CollectionCarousel slides={banners.denimCarousel} />
       <EditorialSection banners={banners.editorial} />
+      <ProcessVideoSection />
       <LookbookCarousel />
       <ProductBannerSection banner={banners.bottom} />
       <RecommendedSection products={alsoLike} />
