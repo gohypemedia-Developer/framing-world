@@ -374,7 +374,10 @@ export function Navbar({
   const collectionsLeftCard = navCards[0]
   const collectionsRightCards = navCards.slice(1, 3)
   const menCards = navCards.length > 2 ? navCards.slice(1, 3) : navCards.slice(0, 2)
-  const isOverlay = pathname === "/"
+  const isOverlay =
+    pathname === "/" ||
+    pathname === "/pages/premium-gold-printing" ||
+    pathname === "/pages/printing-services"
   const router = useRouter()
   const { wishlist, isLoaded, setIsSidebarOpen } = useWishlist()
   const { isCartOpen, setIsCartOpen, totalItems } = useCart()

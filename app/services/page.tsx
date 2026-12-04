@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <main className="flex-1 bg-white">
-      <StudioServices services={STUDIO_SERVICES} full />
+      <StudioServices services={STUDIO_SERVICES} full variant="editorial" />
     </main>
   )
 }

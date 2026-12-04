@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation"
 
 import { MessageCircle } from "lucide-react"
 
+import { GoldPrintingDeck, type GoldDeckSlide } from "@/components/content/GoldPrintingDeck"
 import { PrintingGuideSection } from "@/components/content/PrintingGuideSection"
 import {
   PrintingHeroHeader,
@@ -26,6 +27,7 @@ export const dynamic = "force-dynamic"
 /** Shopify-era URLs that now live elsewhere in this site. */
 const MOVED: Record<string, string> = {
   "face-mounting": "/pages/diasec-mounting",
+  "gold-printing": "/pages/premium-gold-printing",
   contact: "/contact",
   "privacy-policy": "/privacy",
   // The standalone process page was removed; the process lives on the home page.
@@ -130,6 +132,7 @@ function Media({ block, priority = false, sizes }: { block: MediaBlock; priority
 /** Banner photo overrides, where the imported page photo isn't the best fit. */
 const HERO_IMAGES: Record<string, string> = {
   mountcuttingservice: "/images/pages/mountcuttingservice/b.webp",
+  "premium-gold-printing": "/images/pages/printing-services/goldframe-hero.avif",
 }
 
 /** Pages whose hero plays a looping video in place of the photo (the photo becomes its poster). */
@@ -494,7 +497,7 @@ export default async function InfoPageRoute({
         <div className="w-full">
           <section
             id={leadSection?.id}
-            className="relative z-10 flex min-h-[calc(100svh-var(--header-stack-height,110px))] w-full flex-col items-center justify-center overflow-hidden bg-[#101822] px-4 py-12 text-white sm:px-6 lg:sticky lg:top-[64px] lg:min-h-[calc(100vh-64px)]"
+            className="relative z-10 -mt-[52px] flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-[#101822] px-4 py-12 text-white sm:px-6 lg:sticky lg:top-0 lg:-mt-[72px] lg:min-h-[100vh]"
           >
             <Image
               src="/images/pages/printing-services/fine-art-printing.jpg"
@@ -544,10 +547,94 @@ export default async function InfoPageRoute({
   const isService = !["about-us", "gallery"].includes(page.slug)
   const heroImage = HERO_IMAGES[page.slug] ?? page.image
   const heroVideo = HERO_VIDEOS[page.slug]
+  const isWhiteCta =
+    page.slug === "premium-gold-printing" ||
+    page.slug === "mountcuttingservice" ||
+    page.slug === "about-us"
+
+  if (page.slug === "mountcuttingservice") {
+    const allTextBlocks = page.sections.flatMap((section) => splitSection(section.blocks).text)
+    const scrubItems: ScrubDeckItem[] = [
+      {
+        id: "mount-cutting-hero",
+        mediaFirst: true,
+        mediaContent: (
+          <div className="relative h-[320px] w-full overflow-hidden sm:h-[420px] lg:h-full">
+            <Image
+              src="/images/pages/mountcuttingservice/b.webp"
+              alt={page.title}
+              fill
+              priority
+              quality={90}
+              sizes="(max-width: 1024px) 100vw, 45vw"
+              className="object-cover object-center"
+            />
+          </div>
+        ),
+        textContent: (
+          <div className="space-y-4 min-[2400px]:space-y-6">
+            <h1 className="type-title text-black min-[2400px]:text-[56px]">{page.title}</h1>
+            {page.metaDescription ? (
+              <p className="text-[15px] leading-[1.7] text-ink-600 sm:text-[16px] min-[1920px]:text-[18px] min-[2400px]:text-[21px]">
+                {page.metaDescription}
+              </p>
+            ) : null}
+            <div className="pt-2">
+              <CtaButtons title={page.title} />
+            </div>
+          </div>
+        ),
+      },
+      {
+        id: "mount-cutting-details",
+        mediaFirst: false,
+        mediaContent: (
+          <div className="relative h-[320px] w-full overflow-hidden sm:h-[420px] lg:h-full">
+            <Image
+              src="/images/pages/mountcuttingservice/a_1.webp"
+              alt="Precision Mount Cutting Service – Best Framing in Delhi"
+              fill
+              quality={90}
+              sizes="(max-width: 1024px) 100vw, 45vw"
+              className="object-cover object-center"
+            />
+          </div>
+        ),
+        textContent: <RichBlocks blocks={allTextBlocks} uppercaseHeadings />,
+      },
+    ]
+
+    return (
+      <main className="flex-1 bg-white text-black">
+        <PrintingScrubDeck items={scrubItems} />
+
+        <StudioServices
+          services={STUDIO_SERVICES.filter(
+            (service) => service.featured && !service.href.startsWith(`/pages/${page.slug}`),
+          ).slice(0, 4)}
+          variant="editorial"
+        />
+
+        <section className="relative z-10 border-t border-black/10 bg-white text-black">
+          <div className="flex w-full flex-col items-start justify-between gap-6 px-3 py-14 sm:px-6 lg:flex-row lg:items-center lg:px-8 lg:py-20">
+            <div data-reveal="up">
+              <h2 className="font-heading text-[24px] leading-tight sm:text-[30px]">
+                Ready to start your project?
+              </h2>
+              <p className="mt-2 max-w-xl text-[15px] text-ink-600">
+                Send us your artwork details for a quote, or message the studio on WhatsApp – we usually reply the same day.
+              </p>
+            </div>
+            <CtaButtons title={page.title} dark={false} />
+          </div>
+        </section>
+      </main>
+    )
+  }
 
   return (
     <main className="flex-1 bg-white text-black">
-      {/* Hero: full-width split banner – text on a solid panel, photo beside it */}
+      {/* Hero: video hero, full-bleed clear banner for premium-gold-printing, or split banner */}
       {heroVideo ? (
         /* Full-bleed video hero with the title over it */
         <header className="relative flex min-h-[70svh] w-full items-end overflow-hidden bg-black text-white lg:min-h-[85svh]">
@@ -567,6 +654,30 @@ export default async function InfoPageRoute({
             <h1 className="type-title text-white">{page.title}</h1>
             {page.metaDescription ? (
               <p className="mt-4 max-w-[640px] text-[15px] leading-[1.7] text-white/85 sm:text-[17px]">{page.metaDescription}</p>
+            ) : null}
+          </div>
+        </header>
+      ) : page.slug === "premium-gold-printing" ? (
+        <header className="sticky top-0 z-0 -mt-[52px] flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-[#181512] text-white lg:-mt-[72px]">
+          <Image
+            src="/images/pages/printing-services/goldframe-hero.avif"
+            alt={page.title}
+            fill
+            priority
+            quality={95}
+            sizes="100vw"
+            className="hero-settle object-cover object-center sepia-[0.14] brightness-[0.95] contrast-[1.03]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[#181512]/40"
+          />
+          <div className="hero-rise relative z-10 mx-auto flex w-full max-w-[720px] flex-col items-center justify-center px-4 py-14 text-center sm:px-8 sm:py-16 lg:py-20 min-[1920px]:max-w-[920px] min-[2400px]:max-w-[1120px]">
+            <h1 className="type-title text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] min-[1920px]:text-[56px] min-[2400px]:text-[68px]">{page.title}</h1>
+            {page.metaDescription ? (
+              <p className="mt-4 max-w-[600px] text-[15px] leading-[1.7] text-white/95 drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)] sm:text-[17px] min-[1920px]:max-w-[760px] min-[1920px]:text-[20px] min-[2400px]:max-w-[900px] min-[2400px]:text-[24px]">
+                {page.metaDescription}
+              </p>
             ) : null}
           </div>
         </header>
@@ -601,25 +712,81 @@ export default async function InfoPageRoute({
         </header>
       )}
 
-      <Sections page={page} heroImage={heroImage} />
+      {page.slug === "premium-gold-printing" ? (
+        <GoldPrintingDeck
+          slides={page.sections.map((section, idx): GoldDeckSlide => {
+            const { media, text } = splitSection(section.blocks)
+            const img = media.find((b) => b.type === "image")
+            const slideSrc =
+              idx === 0
+                ? "/images/pages/printing-services/gold-printing-slide-01.jpg"
+                : idx === 1
+                  ? "/images/pages/printing-services/gold-printing-slide-02.jpg"
+                  : img?.type === "image"
+                    ? img.src
+                    : "/images/pages/printing-services/gold-printing-slide-01.jpg"
+            return {
+              id: section.id,
+              stepNumber: String(idx + 1).padStart(2, "0"),
+              mediaFirst: idx % 2 === 0,
+              mediaContent: (
+                <div className="relative h-[320px] w-full overflow-hidden sm:h-[420px] lg:h-[70vh]">
+                  <Image
+                    src={slideSrc}
+                    alt={img?.type === "image" ? img.alt : page.title}
+                    fill
+                    quality={90}
+                    sizes="(max-width: 1024px) 100vw, 45vw"
+                    className="object-cover object-center"
+                  />
+                </div>
+              ),
+              textContent: <RichBlocks blocks={text} uppercaseHeadings />,
+            }
+          })}
+        />
+      ) : (
+        <Sections page={page} heroImage={heroImage} />
+      )}
 
       {/* More services: the home page's studio service cards, minus this page */}
       <StudioServices
-        services={STUDIO_SERVICES.filter((service) => service.featured && !service.href.startsWith(`/pages/${page.slug}`))}
+        services={STUDIO_SERVICES.filter(
+          (service) => service.featured && !service.href.startsWith(`/pages/${page.slug}`),
+        ).slice(0, page.slug === "premium-gold-printing" || page.slug === "about-us" ? 4 : undefined)}
+        variant={page.slug === "premium-gold-printing" || page.slug === "about-us" ? "editorial" : "default"}
       />
 
       {/* Closing call to action */}
-      <section className="bg-[#203b59] text-white">
-        <div className="flex w-full flex-col items-start justify-between gap-6 px-3 py-14 sm:px-6 lg:flex-row lg:items-center lg:px-8 lg:py-20">
+      <section
+        className={cn(
+          "relative z-10",
+          isWhiteCta
+            ? page.slug === "about-us"
+              ? "border-t border-black/10 bg-white text-[#203b59]"
+              : "border-t border-black/10 bg-white text-black"
+            : "bg-[#203b59] text-white",
+        )}
+      >
+        <div className="flex w-full flex-col items-start justify-between gap-6 px-3 py-14 sm:px-6 lg:flex-row lg:items-center lg:px-8 lg:py-20 min-[2400px]:px-16 min-[2400px]:py-28">
           <div data-reveal="up">
-            <h2 className="font-heading text-[24px] leading-tight sm:text-[30px]">
+            <h2 className="font-heading text-[24px] leading-tight sm:text-[30px] min-[2400px]:text-[38px]">
               {isService ? "Ready to start your project?" : "Visit our Delhi studio"}
             </h2>
-            <p className="mt-2 max-w-xl text-[15px] text-white/70">
+            <p
+              className={cn(
+                "mt-2 max-w-xl text-[15px] min-[2400px]:max-w-2xl min-[2400px]:text-[19px]",
+                isWhiteCta
+                  ? page.slug === "about-us"
+                    ? "text-[#203b59]/80"
+                    : "text-ink-600"
+                  : "text-white/70",
+              )}
+            >
               Send us your artwork details for a quote, or message the studio on WhatsApp – we usually reply the same day.
             </p>
           </div>
-          <CtaButtons title={page.title} dark />
+          <CtaButtons title={page.title} dark={!isWhiteCta} />
         </div>
       </section>
     </main>

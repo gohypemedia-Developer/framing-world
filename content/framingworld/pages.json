@@ -1812,5 +1812,65 @@
         ]
       }
     ]
+  },
+  "premium-gold-printing": {
+    "slug": "premium-gold-printing",
+    "title": "Gold Printing",
+    "navLabel": "Premium Gold Printing",
+    "sourceUrl": "https://framingworld.in/pages/premium-gold-printing",
+    "metaTitle": "Gold Printing Services in Delhi | Premium Gold Printing",
+    "metaDescription": "Add a rich, metallic gold finish to artwork, calligraphy, names and monograms, logos, certificates and keepsakes with Framing World's Gold Printing service.",
+    "image": "/images/pages/printing-services/gold-printing-hero.jpg",
+    "sections": [
+      {
+        "id": "gold-printing-overview",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "Premium Gold Printing"
+          },
+          {
+            "type": "paragraph",
+            "text": "Luminous metallic gold detailing for calligraphy, wedding keepsakes, certificates, monograms and fine artwork—crafted for a gallery-ready finish."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Pure metallic gold or paired with full-colour archival printing",
+              "Pre-production file check and sizing confirmation by our studio",
+              "Finished, mounted and framed in-house, ready to hang"
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "[Request a quote](/quote?details=Premium%20Gold%20Printing) or [contact our studio](/contact) with your size and design."
+          }
+        ]
+      },
+      {
+        "id": "gold-printing-craft",
+        "blocks": [
+          {
+            "type": "heading",
+            "level": 2,
+            "text": "Crafted, Mounted & Framed In-House"
+          },
+          {
+            "type": "paragraph",
+            "text": "Every order runs through our Delhi studio's colour-calibrated workflow, verifying fine strokes and paper pairing so the metallic gold sits crisply."
+          },
+          {
+            "type": "paragraph",
+            "text": "Complete your piece with [custom mount boards](/products/custom-mount-board), [archival printing](/pages/archivalprinting), or [imported wooden frames](/collections/imported-wooden-frames)."
+          },
+          {
+            "type": "image",
+            "src": "/images/pages/printing-services/mounting.jpg",
+            "alt": "Framing World gold printing and archival mounting studio"
+          }
+        ]
+      }
+    ]
   }
 }

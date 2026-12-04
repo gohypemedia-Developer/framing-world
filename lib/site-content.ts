@@ -228,7 +228,7 @@ export const DEFAULT_FOOTER_COLUMNS: FooterColumn[] = [
     title: "Printing",
     links: [
       { label: "Printing Service", href: "/pages/printing-services" },
-      { label: "Premium Gold Printing", href: "/pages/printing-services#premium-gold-printing" },
+      { label: "Premium Gold Printing", href: "/pages/premium-gold-printing" },
       { label: "Printing Papers", href: "/papers" },
       { label: "Diasec & Face Mounting", href: "/pages/diasec-mounting" },
     ],
@@ -290,7 +290,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     // Second menu ("Services"), column 1: Printing.
     menCollections: [
       { label: "Printing Services", href: "/pages/printing-services" },
-      { label: "Premium Gold Printing", href: "/pages/printing-services#premium-gold-printing" },
+      { label: "Premium Gold Printing", href: "/pages/premium-gold-printing" },
       { label: "Printing Papers", href: "/papers" },
       { label: "Diasec & Face Mounting", href: "/pages/diasec-mounting" },
     ],
