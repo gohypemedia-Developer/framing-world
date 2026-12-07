@@ -52,29 +52,35 @@ const APPLICATIONS = [
   },
   {
     title: "Corporate Office Décor",
-    src: "/images/pages/diasec-mounting/diasec-hero-new.jpg",
+    src: "/images/pages/diasec-mounting/use-corporate.jpg",
   },
   {
     title: "Home Interiors and Premium Wall Art",
-    src: "/images/pages/diasec-mounting/diasec-hero.jpg",
+    src: "/images/pages/diasec-mounting/use-home.jpg",
   },
   {
     title: "Portfolio Pieces for Photographers",
-    src: "/images/pages/face-mounting/diasec-portrait.jpg",
+    src: "/images/pages/diasec-mounting/what-is-diasec.jpg",
   },
   {
     title: "Modern Architectural Spaces",
-    src: "/images/services/diasec-mounting-3x4.jpg",
+    src: "/images/pages/printing-services/goldframe-hero.avif",
   },
 ]
 
 export function DiasecMountingView() {
   const rootRef = useRef<HTMLDivElement>(null)
   const cardsRowRef = useRef<HTMLDivElement>(null)
+  const gicleeCardsRowRef = useRef<HTMLDivElement>(null)
 
   const scrollCardsNext = () => {
     if (!cardsRowRef.current) return
     cardsRowRef.current.scrollBy({ left: 380, behavior: "smooth" })
+  }
+
+  const scrollGicleeCardsNext = () => {
+    if (!gicleeCardsRowRef.current) return
+    gicleeCardsRowRef.current.scrollBy({ left: 380, behavior: "smooth" })
   }
 
   useEffect(() => {
@@ -200,17 +206,12 @@ export function DiasecMountingView() {
 
       {/* SECTION 2: WHY CHOOSE DIASEC MOUNTING AT FRAMING WORLD? */}
       <section className="border-t border-[#e7e1d8] bg-white py-16 sm:py-20 lg:py-28">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
+        <div className="w-full px-4 sm:px-8 lg:px-12">
           <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
             <div data-diasec-fade className="max-w-[740px]">
               <h2 className="font-heading text-[28px] leading-[1.18] text-[#1c1a18] sm:text-[36px] lg:text-[42px]">
                 Why Choose Diasec Mounting at Framing World?
               </h2>
-              <p className="mt-4 text-[15px] leading-[1.75] text-[#4a4640] sm:text-[16px]">
-                At Framing World, we take pride in crafting every Diasec piece with cutting-edge equipment and top-notch
-                materials, ensuring a finish that&apos;s not just superior but also built to last. Here&apos;s what makes
-                our Diasec Mounting stand out:
-              </p>
             </div>
 
             <button
@@ -228,17 +229,17 @@ export function DiasecMountingView() {
             data-diasec-cards-grid
             className="mt-10 flex gap-6 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {FEATURES.map((feature, idx) => (
+            {FEATURES.map((feature) => (
               <article
                 key={feature.title}
                 data-diasec-card
-                className="group relative flex w-[300px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#e7e1d8] bg-[#faf8f5] p-7 transition-all duration-300 hover:border-[#8c6d46]/60 hover:shadow-md sm:w-[340px] sm:p-8 lg:w-[360px]"
+                className="group relative flex w-[300px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#e7e1d8] bg-[#faf8f5] p-7 transition-all duration-300 hover:border-[#8c6d46]/60 hover:shadow-md sm:w-[340px] sm:p-8 lg:w-[calc((100%-4.5rem)/4)]"
               >
                 <Image
                   src={feature.image}
                   alt={feature.title}
                   fill
-                  sizes="360px"
+                  sizes="(max-width: 1024px) 340px, 25vw"
                   className="object-cover opacity-[0.14] transition-opacity duration-300 group-hover:opacity-[0.22]"
                 />
                 <div
@@ -246,10 +247,7 @@ export function DiasecMountingView() {
                   className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#faf8f5]/85 via-[#faf8f5]/80 to-[#faf8f5]/90"
                 />
                 <div className="relative z-10">
-                  <span className="text-[11px] tracking-[0.18em] text-[#8c6d46]">
-                    0{idx + 1}
-                  </span>
-                  <h3 className="mt-4 font-heading text-[20px] leading-snug text-[#1c1a18]">
+                  <h3 className="font-heading text-[20px] leading-snug text-[#1c1a18]">
                     {feature.title}
                   </h3>
                   <p className="mt-3 text-[14.5px] leading-[1.75] text-[#4a4640]">
@@ -264,7 +262,7 @@ export function DiasecMountingView() {
 
       {/* SECTION 3: WHERE CAN YOU USE DIASEC MOUNTING? */}
       <section className="overflow-hidden border-t border-[#e7e1d8] bg-[#faf8f5] py-16 sm:py-20 lg:py-28">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 lg:px-12">
+        <div className="w-full px-4 sm:px-8 lg:px-12">
           <div data-diasec-fade className="max-w-[740px]">
             <h2 className="font-heading text-[28px] leading-[1.18] text-[#1c1a18] sm:text-[36px] lg:text-[42px]">
               Where Can You Use Diasec Mounting?
@@ -363,6 +361,179 @@ export function DiasecMountingView() {
                 <p className="mt-1 text-[12px] text-[#756e65]">Smooth tonal detail</p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 5: WHY CHOOSE GICLEE PRINTING AT FRAMING WORLD? */}
+      <section className="border-t border-[#e7e1d8] bg-white py-16 sm:py-20 lg:py-28">
+        <div className="w-full px-4 sm:px-8 lg:px-12">
+          <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <div data-diasec-fade className="max-w-[740px]">
+              <h2 className="font-heading text-[28px] leading-[1.18] text-[#1c1a18] sm:text-[36px] lg:text-[42px]">
+                Why Choose Giclee Printing at Framing World?
+              </h2>
+            </div>
+
+            <button
+              type="button"
+              onClick={scrollGicleeCardsNext}
+              aria-label="Slide next Giclee feature card"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-[#dcd4c8] bg-[#faf8f5] text-[#1c1a18] transition-colors duration-200 hover:border-[#8c6d46] hover:bg-[#8c6d46] hover:text-white"
+            >
+              <ChevronRight className="size-5" strokeWidth={1.6} />
+            </button>
+          </div>
+
+          <div
+            ref={gicleeCardsRowRef}
+            className="mt-10 flex gap-6 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {[
+              {
+                title: "Exceptional Colour Accuracy & Detail",
+                description:
+                  "Thanks to their wide-format printers and rich, archival inks, Framing World guarantees that every hue and tone is reproduced accurately. Whether you're showcasing a delicate watercolour or a striking digital photo, the details are sharp, vibrant, and true-to-life.",
+                image: "/images/pages/diasec-mounting/what-is-giclee.jpg",
+              },
+              {
+                title: "Long-Lasting Archival Quality",
+                description:
+                  "The Giclee prints from Framing World are crafted on acid-free paper using museum-quality materials. These prints resist fading, ageing, and discolouration, making them ideal for long-term display in galleries, homes, or exhibitions.",
+                image: "/images/pages/diasec-mounting/what-is-diasec.jpg",
+              },
+              {
+                title: "A Variety of Premium Papers & Media",
+                description:
+                  "Framing World provides a selection of textured papers, matte finishes, canvas options, and speciality media. Each choice enhances the overall look and feel of your artwork, allowing you to select the perfect style for your print.",
+                image: "/images/pages/diasec-mounting/diasec-hero.jpg",
+              },
+              {
+                title: "Custom Finishing & Sizes",
+                description:
+                  "Whether you need border options, edge-to-edge printing, or specific dimensions, Giclee Printing at Framing World offers you complete flexibility. Every print undergoes rigorous quality checks to ensure a flawless finish.",
+                image: "/images/pages/face-mounting/diasec-portrait.jpg",
+              },
+              {
+                title: "Perfect for Artists, Photographers & Collectors",
+                description:
+                  "From portfolio prints to limited-edition art reproductions, Giclee printing is a favourite among creative professionals. Framing World makes sure that each print preserves the artistic integrity of the original.",
+                image: "/images/services/diasec-mounting-3x4.jpg",
+              },
+            ].map((feature) => (
+              <article
+                key={feature.title}
+                className="group relative flex w-[300px] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#e7e1d8] bg-[#faf8f5] p-7 transition-all duration-300 hover:border-[#8c6d46]/60 hover:shadow-md sm:w-[340px] sm:p-8 lg:w-[calc((100%-4.5rem)/4)]"
+              >
+                <Image
+                  src={feature.image}
+                  alt={feature.title}
+                  fill
+                  sizes="(max-width: 1024px) 340px, 25vw"
+                  className="object-cover opacity-[0.14] transition-opacity duration-300 group-hover:opacity-[0.22]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#faf8f5]/85 via-[#faf8f5]/80 to-[#faf8f5]/90"
+                />
+                <div className="relative z-10">
+                  <h3 className="font-heading text-[20px] leading-snug text-[#1c1a18]">
+                    {feature.title}
+                  </h3>
+                  <p className="mt-3 text-[14.5px] leading-[1.75] text-[#4a4640]">
+                    {feature.description}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 6: WHERE CAN GICLEE PRINTS BE USED? */}
+      <section className="overflow-hidden border-t border-[#e7e1d8] bg-[#faf8f5] py-16 sm:py-20 lg:py-28">
+        <div className="w-full px-4 sm:px-8 lg:px-12">
+          <div data-diasec-fade className="max-w-[740px]">
+            <h2 className="font-heading text-[28px] leading-[1.18] text-[#1c1a18] sm:text-[36px] lg:text-[42px]">
+              Where Can Giclee Prints Be Used?
+            </h2>
+          </div>
+        </div>
+
+        <div className="group/marquee mt-10 w-full overflow-hidden">
+          <div
+            className="flex w-max gap-4 hover:[animation-duration:90s]"
+            style={{
+              animation: "diasec-marquee 38s linear infinite",
+            }}
+          >
+            {[
+              {
+                title: "Gallery and exhibition displays",
+                src: "/images/pages/diasec-mounting/giclee-use-1.avif",
+              },
+              {
+                title: "Home décor and interior styling",
+                src: "/images/pages/printing-services/gold-printing-hero.jpg",
+              },
+              {
+                title: "Artist print collections and limited editions",
+                src: "/images/pages/printing-services/gold-printing-slide-02.jpg",
+              },
+              {
+                title: "Professional photography portfolios",
+                src: "/images/pages/diasec-mounting/giclee-use-portfolios.jpg",
+              },
+              {
+                title: "Corporate art installations",
+                src: "/images/pages/diasec-mounting/giclee-use-corporate.jpg",
+              },
+            ]
+              .concat([
+                {
+                  title: "Gallery and exhibition displays",
+                  src: "/images/pages/diasec-mounting/giclee-use-1.avif",
+                },
+                {
+                  title: "Home décor and interior styling",
+                  src: "/images/pages/printing-services/gold-printing-hero.jpg",
+                },
+                {
+                  title: "Artist print collections and limited editions",
+                  src: "/images/pages/printing-services/gold-printing-slide-02.jpg",
+                },
+                {
+                  title: "Professional photography portfolios",
+                  src: "/images/pages/diasec-mounting/giclee-use-portfolios.jpg",
+                },
+                {
+                  title: "Corporate art installations",
+                  src: "/images/pages/diasec-mounting/giclee-use-corporate.jpg",
+                },
+              ])
+              .map((item, idx) => (
+                <div
+                  key={`${item.title}-${idx}`}
+                  className="group relative h-[360px] w-[280px] shrink-0 overflow-hidden bg-[#e8e2d9] sm:h-[420px] sm:w-[340px] lg:h-[460px] lg:w-[380px]"
+                >
+                  <Image
+                    src={item.src}
+                    alt={item.title}
+                    fill
+                    sizes="(max-width: 640px) 280px, (max-width: 1024px) 340px, 380px"
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 translate-y-2 p-5 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 sm:p-6">
+                    <h3 className="font-heading text-[18px] leading-snug text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)] sm:text-[20px]">
+                      {item.title}
+                    </h3>
+                  </div>
+                </div>
+              ))}
           </div>
         </div>
       </section>

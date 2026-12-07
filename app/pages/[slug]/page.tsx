@@ -134,7 +134,7 @@ function Media({ block, priority = false, sizes }: { block: MediaBlock; priority
 const HERO_IMAGES: Record<string, string> = {
   mountcuttingservice: "/images/pages/mountcuttingservice/b.webp",
   "premium-gold-printing": "/images/pages/printing-services/goldframe-hero.avif",
-  "diasec-mounting": "/images/pages/diasec-mounting/diasec-hero-new.jpg",
+  "diasec-mounting": "/images/pages/diasec-mounting/diasec-hero-v2.jpg",
 }
 
 /** Pages whose hero plays a looping video in place of the photo (the photo becomes its poster). */
