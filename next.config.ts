@@ -29,20 +29,17 @@ const nextConfig: NextConfig = {
   // functions. Those assets are served from the CDN, so keep them out of the
   // traces — otherwise Vercel can't group functions and exceeds plan limits.
   outputFileTracingExcludes: {
-    "/*": [
-      "public/images/**/*",
-      "public/framing_frames_jpg_1920_full_quality/**/*",
-      "public/framing_world_webp_frames/**/*",
-      "public/videos/**/*",
-      "public/fonts/**/*",
-      "public/brand/**/*",
+    "**/*": [
+      "public/**/*",
+      ".git/**/*",
+      ".next/cache/**/*",
     ],
   },
   turbopack: {
     root: path.resolve(__dirname),
   },
   images: {
-    qualities: [75, 90],
+    qualities: [75, 90, 95],
     remotePatterns: [
       {
         protocol: "https",
