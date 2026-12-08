@@ -18,6 +18,7 @@ import {
 } from "@/components/content/PrintingServicesView"
 import { ContentImage, InlineText, RichBlocks } from "@/components/content/RichBlocks"
 import { DiasecMountingView } from "@/components/content/DiasecMountingView"
+import { GalleryShowcase } from "@/components/content/GalleryShowcase"
 import { faqGroups, getInfoPage, type ContentBlock, type InfoPage } from "@/lib/framingworld-content"
 import { cn } from "@/lib/utils"
 import { StudioServices } from "@/components/home/StudioServices"
@@ -135,6 +136,7 @@ const HERO_IMAGES: Record<string, string> = {
   mountcuttingservice: "/images/pages/mountcuttingservice/b.webp",
   "premium-gold-printing": "/images/pages/printing-services/goldframe-hero.avif",
   "diasec-mounting": "/images/pages/diasec-mounting/diasec-hero-v2.jpg",
+  gallery: "/images/pages/gallery/hero.jpg",
 }
 
 /** Pages whose hero plays a looping video in place of the photo (the photo becomes its poster). */
@@ -553,7 +555,8 @@ export default async function InfoPageRoute({
     page.slug === "premium-gold-printing" ||
     page.slug === "mountcuttingservice" ||
     page.slug === "about-us" ||
-    page.slug === "diasec-mounting"
+    page.slug === "diasec-mounting" ||
+    page.slug === "gallery"
 
   if (page.slug === "mountcuttingservice") {
     const allTextBlocks = page.sections.flatMap((section) => splitSection(section.blocks).text)
@@ -660,8 +663,13 @@ export default async function InfoPageRoute({
             ) : null}
           </div>
         </header>
-      ) : page.slug === "premium-gold-printing" || page.slug === "diasec-mounting" ? (
-        <header className="sticky top-0 z-0 -mt-[52px] flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-[#181512] text-white lg:-mt-[72px]">
+      ) : page.slug === "premium-gold-printing" || page.slug === "diasec-mounting" || page.slug === "gallery" ? (
+        <header
+          className={cn(
+            "-mt-[52px] flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-[#181512] text-white lg:-mt-[72px]",
+            page.slug === "gallery" ? "relative" : "sticky top-0 z-0",
+          )}
+        >
           <Image
             src={heroImage!}
             alt={page.title}
@@ -672,11 +680,15 @@ export default async function InfoPageRoute({
             className={cn(
               "hero-settle object-cover object-center",
               page.slug === "premium-gold-printing" && "sepia-[0.14] brightness-[0.95] contrast-[1.03]",
+              page.slug === "gallery" && "brightness-[0.82]",
             )}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[#181512]/40"
+            className={cn(
+              "pointer-events-none absolute inset-0",
+              page.slug === "gallery" ? "bg-[#181512]/50" : "bg-[#181512]/40",
+            )}
           />
           <div className="hero-rise relative z-10 mx-auto flex w-full max-w-[720px] flex-col items-center justify-center px-4 py-14 text-center sm:px-8 sm:py-16 lg:py-20 min-[1920px]:max-w-[920px] min-[2400px]:max-w-[1120px]">
             <h1 className="type-title text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)] min-[1920px]:text-[56px] min-[2400px]:text-[68px]">{page.title}</h1>
@@ -753,6 +765,8 @@ export default async function InfoPageRoute({
         />
       ) : page.slug === "diasec-mounting" ? (
         <DiasecMountingView />
+      ) : page.slug === "gallery" ? (
+        <GalleryShowcase />
       ) : (
         <Sections page={page} heroImage={heroImage} />
       )}
@@ -764,12 +778,12 @@ export default async function InfoPageRoute({
             (service) => service.featured && !service.href.startsWith(`/pages/${page.slug}`),
           ).slice(
             0,
-            page.slug === "premium-gold-printing" || page.slug === "about-us" || page.slug === "diasec-mounting"
+            page.slug === "premium-gold-printing" || page.slug === "about-us" || page.slug === "diasec-mounting" || page.slug === "gallery"
               ? 4
               : undefined,
           )}
           variant={
-            page.slug === "premium-gold-printing" || page.slug === "about-us" || page.slug === "diasec-mounting"
+            page.slug === "premium-gold-printing" || page.slug === "about-us" || page.slug === "diasec-mounting" || page.slug === "gallery"
               ? "editorial"
               : "default"
           }

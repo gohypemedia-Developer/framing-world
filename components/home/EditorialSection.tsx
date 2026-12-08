@@ -149,8 +149,8 @@ export function EditorialSection({
   )
 
   return (
-    <section className="w-full bg-brand-cream px-3 py-3 text-black sm:px-4 md:px-6 md:py-6">
-      <h2 className="sr-only">Prints and frames</h2>
+    <section className="w-full bg-brand-cream px-3 pb-6 pt-12 text-black sm:px-4 md:px-6 md:pb-8 md:pt-16">
+      <h2 className="type-title mb-4 text-black sm:mb-6 min-[1920px]:text-[44px] min-[2400px]:text-[56px]">Prints &amp; Frames</h2>
 
       <div className="reveal-stagger grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
         <EditorialPanel
@@ -175,6 +175,7 @@ export function EditorialSection({
         />
       </div>
 
+      <h2 className="type-title mb-4 mt-12 text-black sm:mb-6 sm:mt-16 min-[1920px]:text-[44px] min-[2400px]:text-[56px]">Digital Fine Art</h2>
       {p2Link ? (
         <Link href={p2Link} className="block group">
           {bottomPanel}

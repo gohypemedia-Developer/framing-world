@@ -379,7 +379,8 @@ export function Navbar({
     pathname === "/pages/premium-gold-printing" ||
     pathname === "/pages/printing-services" ||
     pathname === "/pages/diasec-mounting" ||
-    pathname === "/pages/about-us"
+    pathname === "/pages/about-us" ||
+    pathname === "/pages/gallery"
   const router = useRouter()
   const { wishlist, isLoaded, setIsSidebarOpen } = useWishlist()
   const { isCartOpen, setIsCartOpen, totalItems } = useCart()
