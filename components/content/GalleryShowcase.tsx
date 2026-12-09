@@ -131,18 +131,123 @@ const GALLERY_ITEMS: GalleryItem[] = [
     alt: "Artisan frame finishing in the Framing World workshop",
   },
   {
-    id: "framed-portrait-study",
-    title: "Framed Portrait Artwork",
-    category: "Art & Printing",
-    src: "/images/pages/gallery/s.jpg",
-    alt: "Framed artwork from the Framing World gallery",
-  },
-  {
     id: "wooden-frame-profile",
     title: "Classic Wooden Frame",
     category: "Custom Frames",
     src: "/images/pages/gallery/b_1.jpg",
     alt: "Wooden photo frame made by Framing World",
+  },
+  {
+    id: "gallery-photo-01",
+    title: "Custom Framed Artwork",
+    category: "Custom Frames",
+    src: "/images/pages/gallery/photos/626052803_18039628247722544_4455212193018518286_n.jpg",
+    alt: "Custom framed artwork from Framing World studio",
+  },
+  {
+    id: "gallery-photo-02",
+    title: "Bespoke Frame Display",
+    category: "Custom Frames",
+    src: "/images/pages/gallery/photos/626106959_18039628184722544_2529380886863261838_n.jpg",
+    alt: "Bespoke frame display by Framing World",
+  },
+  {
+    id: "gallery-photo-03",
+    title: "Gallery Wall Framing",
+    category: "Gallery Walls",
+    src: "/images/pages/gallery/photos/626147724_18039628334722544_3210178838837168611_n.jpg",
+    alt: "Gallery wall framing by Framing World",
+  },
+  {
+    id: "gallery-photo-04",
+    title: "Fine Art Presentation",
+    category: "Art & Printing",
+    src: "/images/pages/gallery/photos/627198728_18039628304722544_3919694395779202422_n.jpg",
+    alt: "Fine art presentation by Framing World",
+  },
+  {
+    id: "gallery-photo-05",
+    title: "Studio Frame Craft",
+    category: "Custom Frames",
+    src: "/images/pages/gallery/photos/627229792_18039628286722544_4389393837601286003_n.jpg",
+    alt: "Studio frame craft by Framing World",
+  },
+  {
+    id: "gallery-photo-06",
+    title: "Archival Framed Piece",
+    category: "Art & Printing",
+    src: "/images/pages/gallery/photos/627478282_18039628205722544_7327016994787885791_n.jpg",
+    alt: "Archival framed piece by Framing World",
+  },
+  {
+    id: "gallery-photo-07",
+    title: "Interior Wall Frame",
+    category: "Gallery Walls",
+    src: "/images/pages/gallery/photos/627530745_18039628229722544_4715790532692642630_n.jpg",
+    alt: "Interior wall frame by Framing World",
+  },
+  {
+    id: "gallery-photo-08",
+    title: "Precision Mounted Art",
+    category: "Mount & Diasec",
+    src: "/images/pages/gallery/photos/627706062_18039628277722544_8980828523582995116_n.jpg",
+    alt: "Precision mounted art by Framing World",
+  },
+  {
+    id: "gallery-photo-09",
+    title: "Handcrafted Moulding",
+    category: "Custom Frames",
+    src: "/images/pages/gallery/photos/627750527_18039628238722544_6296817818057725277_n.jpg",
+    alt: "Handcrafted moulding by Framing World",
+  },
+  {
+    id: "gallery-photo-10",
+    title: "Curated Frame Set",
+    category: "Gallery Walls",
+    src: "/images/pages/gallery/photos/627759946_18039628325722544_2755993475568938445_n.jpg",
+    alt: "Curated frame set by Framing World",
+  },
+  {
+    id: "gallery-photo-11",
+    title: "Modern Frame Finish",
+    category: "Custom Frames",
+    src: "/images/pages/gallery/photos/628016308_18039628301722544_8325199607289491186_n.jpg",
+    alt: "Modern frame finish by Framing World",
+  },
+  {
+    id: "gallery-photo-12",
+    title: "Exhibition Framing",
+    category: "Art & Printing",
+    src: "/images/pages/gallery/photos/628238456_18039628313722544_3972191572718099241_n.jpg",
+    alt: "Exhibition framing by Framing World",
+  },
+  {
+    id: "gallery-photo-13",
+    title: "Gallery Mount & Frame",
+    category: "Mount & Diasec",
+    src: "/images/pages/gallery/photos/629134126_18039628193722544_5017566735039848147_n.jpg",
+    alt: "Gallery mount and frame by Framing World",
+  },
+  {
+    id: "gallery-photo-14",
+    title: "Bespoke Wall Arrangement",
+    category: "Gallery Walls",
+    src: "/images/pages/gallery/photos/629839028_18039628343722544_3451323210400311497_n.jpg",
+    alt: "Bespoke wall arrangement by Framing World",
+  },
+  {
+    id: "gallery-photo-15",
+    title: "Signature Frame Design",
+    category: "Custom Frames",
+    src: "/images/pages/gallery/photos/630033427_18039628220722544_1049567607694642975_n.jpg",
+    alt: "Signature frame design by Framing World",
+  },
+  {
+    id: "gallery-photo-16",
+    title: "Studio Collection Piece",
+    category: "Art & Printing",
+    src: "/images/pages/gallery/photos/630182343_18039628256722544_6741364244302288834_n.jpg",
+    alt: "Studio collection piece by Framing World",
   },
 ]
 
@@ -215,7 +320,7 @@ export function GalleryShowcase() {
         </div>
       </div>
 
-      <div className="mt-10 grid w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid w-full grid-cols-2 gap-1 sm:mt-10 sm:gap-0 md:grid-cols-3 lg:grid-cols-4">
         {filteredItems.map((item) => (
           <div
             key={item.id}

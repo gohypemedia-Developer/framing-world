@@ -264,7 +264,7 @@ export function PrintingGuideSection({
               onClick={handleToggle}
               aria-expanded={expanded}
               className={cn(
-                "group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden px-8 py-3.5 text-[12px] font-medium uppercase tracking-[0.2em] transition-colors duration-300 min-[2400px]:px-10 min-[2400px]:py-4 min-[2400px]:text-[14px]",
+                "group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden px-6 py-3 text-[11px] font-medium uppercase tracking-[0.2em] transition-colors duration-300 sm:px-8 sm:py-3.5 sm:text-[12px] min-[1920px]:px-10 min-[1920px]:py-4 min-[2400px]:px-12 min-[2400px]:py-5 min-[2400px]:text-[15px]",
                 expanded
                   ? "border border-white/40 bg-white/10 text-white backdrop-blur-sm hover:border-brand-cta"
                   : "bg-brand-sand text-[#101822] hover:text-white",

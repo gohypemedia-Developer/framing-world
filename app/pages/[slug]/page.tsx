@@ -564,13 +564,13 @@ export default async function InfoPageRoute({
         id: "mount-cutting-precision",
         mediaFirst: true,
         mediaContent: (
-          <div className="relative h-[320px] w-full overflow-hidden sm:h-[420px] lg:h-full">
+          <div className="relative h-[280px] w-full overflow-hidden sm:h-[380px] md:h-[440px] lg:h-full">
             <Image
               src="/images/pages/mountcuttingservice/b.webp"
               alt="Precision Mount Cutting Service – Best Framing in Delhi"
               fill
               quality={90}
-              sizes="(max-width: 1024px) 100vw, 45vw"
+              sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover object-center"
             />
           </div>
@@ -605,13 +605,13 @@ export default async function InfoPageRoute({
         id: "mount-cutting-shapes",
         mediaFirst: false,
         mediaContent: (
-          <div className="relative h-[320px] w-full overflow-hidden sm:h-[420px] lg:h-full">
+          <div className="relative h-[280px] w-full overflow-hidden sm:h-[380px] md:h-[440px] lg:h-full">
             <Image
               src="/images/pages/mountcuttingservice/a_1.webp"
               alt="Custom Mount Cutting in Any Shape"
               fill
               quality={90}
-              sizes="(max-width: 1024px) 100vw, 45vw"
+              sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover object-center"
             />
           </div>
@@ -659,13 +659,13 @@ export default async function InfoPageRoute({
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/25 to-black/45"
           />
-          <div className="relative z-10 w-full px-4 py-24 sm:px-8 lg:px-12">
-            <div className="mx-auto max-w-[760px] space-y-4 min-[2400px]:max-w-[960px] min-[2400px]:space-y-6">
-              <h1 className="type-title text-white drop-shadow-sm min-[2400px]:text-[56px]">
+          <div className="relative z-10 w-full px-4 py-20 sm:px-8 sm:py-24 lg:px-12 min-[1920px]:px-16 min-[2400px]:px-24">
+            <div className="mx-auto max-w-[92vw] space-y-3 sm:max-w-[680px] sm:space-y-4 lg:max-w-[780px] min-[1920px]:max-w-[960px] min-[2400px]:max-w-[1180px] min-[2400px]:space-y-6">
+              <h1 className="type-title text-[28px] text-white drop-shadow-sm sm:text-[38px] lg:text-[48px] min-[1920px]:text-[56px] min-[2400px]:text-[68px]">
                 {page.title}
               </h1>
               {page.metaDescription ? (
-                <p className="mx-auto max-w-[640px] text-[15px] leading-[1.7] text-white/95 drop-shadow-sm sm:text-[17px] min-[1920px]:text-[19px] min-[2400px]:text-[22px]">
+                <p className="mx-auto max-w-[640px] text-[14px] leading-[1.65] text-white/95 drop-shadow-sm sm:text-[16px] sm:leading-[1.7] lg:text-[18px] min-[1920px]:max-w-[780px] min-[1920px]:text-[20px] min-[2400px]:max-w-[940px] min-[2400px]:text-[24px]">
                   {page.metaDescription}
                 </p>
               ) : null}
