@@ -268,38 +268,38 @@ function MenuCard({
 
   return (
     <motion.div variants={megaMenuCardVariants} className="shrink-0">
-    <Link
-      href={href || "/collections/shop"}
-      tabIndex={open ? 0 : -1}
-      onClick={onClose}
-      style={{ height: NAV_CARD_HEIGHT }}
-      className="group/card relative block aspect-[3/2] shrink-0 cursor-pointer overflow-hidden bg-neutral-100"
-    >
-      <motion.div variants={megaMenuCardImageVariants} className="absolute inset-0">
-        <Image
-          src={image}
-          alt={alt}
-          fill
-          sizes="(max-width: 1280px) 25vw, 450px"
-          // Load with the page so the cards are ready the moment a menu opens.
-          loading="eager"
-          className="object-cover transition-transform duration-500 group-hover/card:scale-105"
-        />
-      </motion.div>
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.12)_58%,rgba(0,0,0,0.28)_100%)]" />
-      <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.45)]">
-        {eyebrow ? (
-          <span className="text-[12px] font-[400] uppercase leading-[1.4] tracking-normal">
-            {eyebrow}
-          </span>
-        ) : null}
-        {title ? (
-          <div className="mt-1.5 text-[clamp(1.25rem,1.8vw,2rem)] font-[400] uppercase leading-[1.15] tracking-normal">
-            {title}
-          </div>
-        ) : null}
-      </div>
-    </Link>
+      <Link
+        href={href || "/collections/shop"}
+        tabIndex={open ? 0 : -1}
+        onClick={onClose}
+        style={{ height: NAV_CARD_HEIGHT }}
+        className="group/card relative block aspect-[3/2] shrink-0 cursor-pointer overflow-hidden bg-neutral-100"
+      >
+        <motion.div variants={megaMenuCardImageVariants} className="absolute inset-0">
+          <Image
+            src={image}
+            alt={alt}
+            fill
+            sizes="(max-width: 1280px) 25vw, 450px"
+            // Load with the page so the cards are ready the moment a menu opens.
+            loading="eager"
+            className="object-cover transition-transform duration-500 group-hover/card:scale-105"
+          />
+        </motion.div>
+        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.12)_58%,rgba(0,0,0,0.28)_100%)]" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center text-white drop-shadow-[0_2px_16px_rgba(0,0,0,0.45)]">
+          {eyebrow ? (
+            <span className="text-[12px] font-[400] uppercase leading-[1.4] tracking-normal">
+              {eyebrow}
+            </span>
+          ) : null}
+          {title ? (
+            <div className="mt-1.5 text-[clamp(1.25rem,1.8vw,2rem)] font-[400] uppercase leading-[1.15] tracking-normal">
+              {title}
+            </div>
+          ) : null}
+        </div>
+      </Link>
     </motion.div>
   )
 }
@@ -378,6 +378,7 @@ export function Navbar({
     pathname === "/" ||
     pathname === "/pages/premium-gold-printing" ||
     pathname === "/pages/printing-services" ||
+    pathname === "/pages/mountcuttingservice" ||
     pathname === "/pages/diasec-mounting" ||
     pathname === "/pages/about-us" ||
     pathname === "/pages/gallery"
@@ -612,40 +613,40 @@ export function Navbar({
               const menuKey = item.hasMenu ? (item.key as MegaMenuKey) : null
 
               return (
-              <NavLink
-                key={item.key}
-                href={item.href}
-                active={menuKey !== null && activeMenu === menuKey}
-                selected={selectedNav === item.key}
-                ariaHaspopup={menuKey ? "menu" : undefined}
-                ariaExpanded={menuKey ? activeMenu === menuKey : undefined}
-                // Bestsellers has no dropdown: hovering it closes any open menu.
-                onMouseEnter={() => {
-                  if (menuKey) {
-                    openMenu(menuKey)
-                    return
-                  }
-                  cancelMenuClose()
-                  setActiveMenu(null)
-                }}
-                onFocus={() => (menuKey ? openMenu(menuKey) : setActiveMenu(null))}
-                onBlur={(event) => {
-                  const nextTarget = event.relatedTarget as Node | null
-
-                  if (
-                    !nextTarget ||
-                    !headerRef.current?.contains(nextTarget)
-                  ) {
+                <NavLink
+                  key={item.key}
+                  href={item.href}
+                  active={menuKey !== null && activeMenu === menuKey}
+                  selected={selectedNav === item.key}
+                  ariaHaspopup={menuKey ? "menu" : undefined}
+                  ariaExpanded={menuKey ? activeMenu === menuKey : undefined}
+                  // Bestsellers has no dropdown: hovering it closes any open menu.
+                  onMouseEnter={() => {
+                    if (menuKey) {
+                      openMenu(menuKey)
+                      return
+                    }
+                    cancelMenuClose()
                     setActiveMenu(null)
-                  }
-                }}
-                onClick={() => {
-                  setSelectedNav(item.key)
-                  setActiveMenu(null)
-                }}
-              >
-                {item.label}
-              </NavLink>
+                  }}
+                  onFocus={() => (menuKey ? openMenu(menuKey) : setActiveMenu(null))}
+                  onBlur={(event) => {
+                    const nextTarget = event.relatedTarget as Node | null
+
+                    if (
+                      !nextTarget ||
+                      !headerRef.current?.contains(nextTarget)
+                    ) {
+                      setActiveMenu(null)
+                    }
+                  }}
+                  onClick={() => {
+                    setSelectedNav(item.key)
+                    setActiveMenu(null)
+                  }}
+                >
+                  {item.label}
+                </NavLink>
               )
             })}
           </nav>
@@ -859,9 +860,9 @@ export function Navbar({
                 prefersReducedMotion
                   ? undefined
                   : {
-                      clipPath: "inset(0 0 100% 0)",
-                      transition: megaMenuCloseTransition,
-                    }
+                    clipPath: "inset(0 0 100% 0)",
+                    transition: megaMenuCloseTransition,
+                  }
               }
               transition={
                 prefersReducedMotion ? { duration: 0 } : megaMenuRevealTransition

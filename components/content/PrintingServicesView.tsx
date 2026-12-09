@@ -115,11 +115,11 @@ export function PrintingScrubDeck({ items }: { items: ScrubDeckItem[] }) {
         )
       }
       if (firstText) {
-        const targets = firstText.querySelectorAll("h2, h3, h4, p, ul, li")
+        const targets = firstText.querySelectorAll("h2, h3, h4, p, ul")
         tl.fromTo(
           targets.length > 0 ? targets : [firstText],
           { opacity: 0 },
-          { opacity: 1, stagger: 0.1, ease: "none", duration: 0.4 },
+          { opacity: 1, stagger: 0.04, ease: "none", duration: 0.25 },
           0.18,
         )
       }
@@ -168,11 +168,11 @@ export function PrintingScrubDeck({ items }: { items: ScrubDeckItem[] }) {
 
         // 4. Next section's text fades in staggered while staying stationary.
         if (nextText) {
-          const targets = nextText.querySelectorAll("h2, h3, h4, p, ul, li")
+          const targets = nextText.querySelectorAll("h2, h3, h4, p, ul")
           tl.fromTo(
             targets.length > 0 ? targets : [nextText],
             { opacity: 0 },
-            { opacity: 1, stagger: 0.1, ease: "none", duration: 0.42 },
+            { opacity: 1, stagger: 0.04, ease: "none", duration: 0.25 },
             stepStart + 0.52,
           )
         }
@@ -206,7 +206,7 @@ export function PrintingScrubDeck({ items }: { items: ScrubDeckItem[] }) {
           >
             <div
               className={cn(
-                "relative flex min-h-[280px] w-full items-center justify-center overflow-hidden bg-white sm:min-h-[380px] lg:h-full",
+                "relative flex min-h-[280px] w-full items-center justify-center overflow-hidden bg-brand-cream sm:min-h-[380px] lg:h-full",
                 !item.mediaFirst && "lg:order-2",
               )}
             >
@@ -218,7 +218,7 @@ export function PrintingScrubDeck({ items }: { items: ScrubDeckItem[] }) {
                   curtainRefs.current[idx] = el
                 }}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10 hidden bg-brand-cream will-change-transform lg:block"
+                className="pointer-events-none absolute -inset-[2px] z-10 hidden bg-brand-cream will-change-transform lg:block"
               />
             </div>
 

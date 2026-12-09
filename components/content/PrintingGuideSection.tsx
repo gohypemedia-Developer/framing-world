@@ -264,17 +264,21 @@ export function PrintingGuideSection({
               onClick={handleToggle}
               aria-expanded={expanded}
               className={cn(
-                "inline-flex cursor-pointer items-center gap-2.5 px-8 py-3.5 text-[12px] font-medium uppercase tracking-[0.2em] transition-colors min-[2400px]:px-10 min-[2400px]:py-4 min-[2400px]:text-[14px]",
+                "group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden px-8 py-3.5 text-[12px] font-medium uppercase tracking-[0.2em] transition-colors duration-300 min-[2400px]:px-10 min-[2400px]:py-4 min-[2400px]:text-[14px]",
                 expanded
-                  ? "border border-white/40 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20"
-                  : "bg-brand-sand text-[#101822] hover:bg-white",
+                  ? "border border-white/40 bg-white/10 text-white backdrop-blur-sm hover:border-brand-cta"
+                  : "bg-brand-sand text-[#101822] hover:text-white",
               )}
             >
-              <span>{expanded ? "Show Less" : "Read More"}</span>
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 -translate-x-full bg-brand-cta transition-transform duration-300 ease-out group-hover:translate-x-0"
+              />
+              <span className="relative z-10">{expanded ? "Show Less" : "Read More"}</span>
               {expanded ? (
-                <ChevronUp className="size-4 stroke-[1.8]" />
+                <ChevronUp className="relative z-10 size-4 stroke-[1.8]" />
               ) : (
-                <ChevronDown className="size-4 stroke-[1.8]" />
+                <ChevronDown className="relative z-10 size-4 stroke-[1.8]" />
               )}
             </button>
           </div>
