@@ -33,7 +33,7 @@ export async function CollectionRail({ fallbackImage, className }: { fallbackIma
   return (
     <PictureRailGallery
       items={items.length ? items : [{ id: "studio", title: "Framing World", image, frame: "oak", mat: true }]}
-      heading="A little inspiration for your walls"
+      heading="A LITTLE INSPIRATION FOR YOUR WALLS"
       showCaption={false}
       // Extra room between the title and the picture rail below it.
       className={cn("py-8 sm:py-14 [&_header]:pb-6 sm:[&_header]:pb-10 [&_header_h2]:font-heading [&_header_h2]:font-normal [&_header_h2]:sm:text-4xl", className)}

@@ -154,7 +154,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: "gallery-photo-03",
     title: "Gallery Wall Framing",
-    category: "Gallery Walls",
+    category: "Gallery Wall",
     src: "/images/pages/gallery/photos/626147724_18039628334722544_3210178838837168611_n.jpg",
     alt: "Gallery wall framing by Framing World",
   },
@@ -182,14 +182,14 @@ const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: "gallery-photo-07",
     title: "Interior Wall Frame",
-    category: "Gallery Walls",
+    category: "Gallery Wall",
     src: "/images/pages/gallery/photos/627530745_18039628229722544_4715790532692642630_n.jpg",
     alt: "Interior wall frame by Framing World",
   },
   {
     id: "gallery-photo-08",
     title: "Precision Mounted Art",
-    category: "Mount & Diasec",
+    category: "Mounting & Matting",
     src: "/images/pages/gallery/photos/627706062_18039628277722544_8980828523582995116_n.jpg",
     alt: "Precision mounted art by Framing World",
   },
@@ -203,7 +203,7 @@ const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: "gallery-photo-10",
     title: "Curated Frame Set",
-    category: "Gallery Walls",
+    category: "Gallery Wall",
     src: "/images/pages/gallery/photos/627759946_18039628325722544_2755993475568938445_n.jpg",
     alt: "Curated frame set by Framing World",
   },
@@ -224,14 +224,14 @@ const GALLERY_ITEMS: GalleryItem[] = [
   {
     id: "gallery-photo-13",
     title: "Gallery Mount & Frame",
-    category: "Mount & Diasec",
+    category: "Mounting & Matting",
     src: "/images/pages/gallery/photos/629134126_18039628193722544_5017566735039848147_n.jpg",
     alt: "Gallery mount and frame by Framing World",
   },
   {
     id: "gallery-photo-14",
     title: "Bespoke Wall Arrangement",
-    category: "Gallery Walls",
+    category: "Gallery Wall",
     src: "/images/pages/gallery/photos/629839028_18039628343722544_3451323210400311497_n.jpg",
     alt: "Bespoke wall arrangement by Framing World",
   },

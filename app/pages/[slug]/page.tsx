@@ -378,8 +378,16 @@ function PrintingSections({ page }: { page: InfoPage }) {
         groups.push({ kind: "deck", key: `deck-${section.id}`, items: [item] })
       }
     } else {
+      if (!marqueeInserted && marqueeCards.length > 0) {
+        groups.push({ kind: "marquee", key: "printing-marquee", items: marqueeCards })
+        marqueeInserted = true
+      }
       groups.push({ kind: "other", key: section.id, section, index: i })
     }
+  }
+
+  if (!marqueeInserted && marqueeCards.length > 0) {
+    groups.push({ kind: "marquee", key: "printing-marquee", items: marqueeCards })
   }
 
   return (
@@ -504,7 +512,7 @@ export default async function InfoPageRoute({
             className="relative z-10 -mt-[52px] flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-[#101822] px-4 py-12 text-white sm:px-6 lg:sticky lg:top-0 lg:-mt-[72px] lg:min-h-[100vh]"
           >
             <Image
-              src="/images/pages/printing-services/fine-art-printing.jpg"
+              src="/images/pages/printing-services/hero-printing-v2.jpg"
               alt="Framing World fine art and archival printing services in Delhi"
               fill
               priority
@@ -566,7 +574,7 @@ export default async function InfoPageRoute({
         mediaContent: (
           <div className="relative h-[280px] w-full overflow-hidden sm:h-[380px] md:h-[440px] lg:h-full">
             <Image
-              src="/images/pages/mountcuttingservice/b.webp"
+              src="/images/pages/mountcuttingservice/precision-mount-cutting.jpg"
               alt="Precision Mount Cutting Service – Best Framing in Delhi"
               fill
               quality={90}
@@ -607,7 +615,7 @@ export default async function InfoPageRoute({
         mediaContent: (
           <div className="relative h-[280px] w-full overflow-hidden sm:h-[380px] md:h-[440px] lg:h-full">
             <Image
-              src="/images/pages/mountcuttingservice/a_1.webp"
+              src="/images/pages/mountcuttingservice/custom-mount-shapes.jpg"
               alt="Custom Mount Cutting in Any Shape"
               fill
               quality={90}
@@ -647,7 +655,7 @@ export default async function InfoPageRoute({
       <main className="flex-1 bg-white text-black">
         <header className="relative -mt-[52px] flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-black text-center lg:-mt-[72px] lg:min-h-[100vh]">
           <Image
-            src="/images/pages/mountcuttingservice/hero-mount-cutting.jpg"
+            src="/images/pages/mountcuttingservice/hero-mount-cutting-v2.jpg"
             alt={page.title}
             fill
             priority
@@ -657,15 +665,15 @@ export default async function InfoPageRoute({
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/25 to-black/45"
+            className="absolute inset-0 bg-black/35"
           />
           <div className="relative z-10 w-full px-4 py-20 sm:px-8 sm:py-24 lg:px-12 min-[1920px]:px-16 min-[2400px]:px-24">
             <div className="mx-auto max-w-[92vw] space-y-3 sm:max-w-[680px] sm:space-y-4 lg:max-w-[780px] min-[1920px]:max-w-[960px] min-[2400px]:max-w-[1180px] min-[2400px]:space-y-6">
-              <h1 className="type-title text-[28px] text-white drop-shadow-sm sm:text-[38px] lg:text-[48px] min-[1920px]:text-[56px] min-[2400px]:text-[68px]">
+              <h1 className="type-title text-[28px] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] sm:text-[38px] lg:text-[48px] min-[1920px]:text-[56px] min-[2400px]:text-[68px]">
                 {page.title}
               </h1>
               {page.metaDescription ? (
-                <p className="mx-auto max-w-[640px] text-[14px] leading-[1.65] text-white/95 drop-shadow-sm sm:text-[16px] sm:leading-[1.7] lg:text-[18px] min-[1920px]:max-w-[780px] min-[1920px]:text-[20px] min-[2400px]:max-w-[940px] min-[2400px]:text-[24px]">
+                <p className="mx-auto max-w-[640px] text-[14px] leading-[1.65] text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] sm:text-[16px] sm:leading-[1.7] lg:text-[18px] min-[1920px]:max-w-[780px] min-[1920px]:text-[20px] min-[2400px]:max-w-[940px] min-[2400px]:text-[24px]">
                   {page.metaDescription}
                 </p>
               ) : null}
