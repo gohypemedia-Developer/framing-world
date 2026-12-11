@@ -394,10 +394,10 @@ function PrintingSections({ page }: { page: InfoPage }) {
     <div className="w-full">
       {groups.map((group) => {
         if (group.kind === "deck") {
-          return <PrintingScrubDeck key={group.key} items={group.items} />
+          return null
         }
         if (group.kind === "marquee") {
-          return <PrintingMarqueeStrip key={group.key} items={group.items} />
+          return null
         }
 
         const { section, index } = group
@@ -509,7 +509,7 @@ export default async function InfoPageRoute({
         <div className="w-full">
           <section
             id={leadSection?.id}
-            className="relative z-10 -mt-[52px] flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-[#101822] px-4 py-12 text-white sm:px-6 lg:sticky lg:top-0 lg:-mt-[72px] lg:min-h-[100vh]"
+            className="relative z-10 -mt-[52px] flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-[#101822] px-4 py-12 text-white sm:px-6 lg:-mt-[72px] lg:min-h-[100vh]"
           >
             <Image
               src="/images/pages/printing-services/hero-printing-v2.jpg"
@@ -520,11 +520,7 @@ export default async function InfoPageRoute({
               sizes="100vw"
               className="object-cover object-center"
             />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-[#0e1620]/55"
-            />
-            <div className="relative z-10 flex w-full flex-col items-center">
+            <div className="relative z-10 flex w-full flex-col items-center drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]">
               <PrintingHeroHeader title={page.title} />
               {leadText.length > 0 ? (
                 <div className="mx-auto mt-8 w-full max-w-[780px] text-center min-[1920px]:max-w-[980px] min-[2400px]:max-w-[1160px] [&_h2]:text-white [&_h2]:min-[2400px]:text-[36px] [&_h3]:text-white [&_h3]:min-[2400px]:text-[30px] [&_p]:text-white/90 [&_p]:min-[1920px]:text-[18px] [&_p]:min-[2400px]:text-[21px] [&_p]:min-[2400px]:leading-[1.75] [&_strong]:text-white">
@@ -533,7 +529,80 @@ export default async function InfoPageRoute({
               ) : null}
             </div>
           </section>
-          <PrintingSections page={restPage} />
+
+          <section className="relative z-20 flex min-h-[85vh] items-center bg-white px-4 py-14 text-black sm:px-8 sm:py-16 lg:min-h-screen lg:px-12 lg:py-24 min-[1920px]:px-16 min-[2400px]:px-24 min-[2400px]:py-32">
+            <div className="mx-auto w-full max-w-[1060px] space-y-10 sm:space-y-12 min-[1920px]:max-w-[1360px] min-[2400px]:max-w-[1760px] min-[2400px]:space-y-16">
+              <div className="space-y-4 min-[2400px]:space-y-6">
+                <h2 className="font-heading text-[24px] leading-[1.25] text-ink-900 sm:text-[30px] min-[1920px]:text-[36px] min-[2400px]:text-[48px]">
+                  High Quality Printing Services in Delhi
+                </h2>
+                <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
+                  Framing World is a go-to destination for unbeatable and high-quality printing services in Delhi. We offer distinguished experience with a variety of printing services that range from – Flatbed UV Printing Services, Canvas and Photo Printing in Delhi, Fine Art Printing Services, and Archival Photo Printing Services. We are well-known for delivering perfection with every order. Get ready for a marvellous experience with our quality work in every print! With the best expertise and creativity, we are top framing specialists in Delhi.
+                </p>
+              </div>
+
+              <div className="space-y-4 min-[2400px]:space-y-6">
+                <h2 className="font-heading text-[24px] leading-[1.25] text-ink-900 sm:text-[30px] min-[1920px]:text-[36px] min-[2400px]:text-[48px]">
+                  Flatbed UV Printing Service in Delhi
+                </h2>
+                <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
+                  Framing World is the place where art and creativity come alive. We enliven your creative thoughts with our Flatbed UV printer. It is perfect for producing bright, high-quality prints on both hard and malleable surfaces. With a maximum size of 40x60 inches, this printer excels in printing directly on hard surfaces such as acrylic, tiles, glass, wood, and more. No matter, if you are creating fine art prints, customized home decor, or viable signage. With UV printing service in Delhi, we ensure sharp details, lively colors, and long-lasting results. Moreover, we offer printing on various papers, from standard to archival grade, making this an ideal solution for diverse creative and professional needs.
+                </p>
+                <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[18px] min-[2400px]:text-[20px]">
+                  Pair large text with an image to give focus to your chosen product, collection, or blog post. Add details on availability, style, or even provide a review.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section className="relative z-20 w-full bg-white px-4 sm:px-8 lg:px-14">
+            <div className="relative h-[75vh] w-full overflow-hidden sm:h-[85vh] lg:h-screen">
+              <Image
+                src="/images/pages/printing-services/flatbed-uv-showcase.jpg"
+                alt="Flatbed UV Printing Service in Delhi"
+                fill
+                quality={95}
+                sizes="100vw"
+                className="object-cover object-center"
+              />
+            </div>
+          </section>
+
+          <section className="relative z-40 flex min-h-[85vh] items-center bg-white px-4 py-14 text-black sm:px-8 sm:py-16 lg:min-h-screen lg:px-12 lg:py-24 min-[1920px]:px-16 min-[2400px]:px-24 min-[2400px]:py-32">
+            <div className="mx-auto w-full max-w-[1060px] space-y-10 sm:space-y-12 min-[1920px]:max-w-[1360px] min-[2400px]:max-w-[1760px] min-[2400px]:space-y-16">
+              <div className="space-y-4 min-[2400px]:space-y-6">
+                <h2 className="font-heading text-[24px] leading-[1.25] text-ink-900 sm:text-[30px] min-[1920px]:text-[36px] min-[2400px]:text-[48px]">
+                  Epson Printing for Fine Art and Photography
+                </h2>
+                <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
+                  With our Epson printer, we take photographs and fine art printing service to the next level. It can print up to 64 inches wide and no-limit height. It uses high-definition technology, and delivers unparalleled detail and vibrant colors, making it perfect for fine art reproductions, photograph printing, and banners. We provide a range of paper types, from standard to archival-grade options, ensuring that your projects are according to your exact needs. Our Epson printing services are designed for those who demand nothing but the best in high-quality photo printing service in Delhi.
+                </p>
+              </div>
+
+              <div className="space-y-4 min-[2400px]:space-y-6">
+                <h2 className="font-heading text-[24px] leading-[1.25] text-ink-900 sm:text-[30px] min-[1920px]:text-[36px] min-[2400px]:text-[48px]">
+                  Precision Color Management for Superior Prints
+                </h2>
+                <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
+                  The main objective is to deliver accurate colors by using advanced monitors. Moreover, they are carefully adjusted to reflect true and vibrant tones. This ensures that the colors you see on-screen are the same as what you get in print, maintaining the ethicality of your work. Our cutting-edge technology, combined with our expertise, guarantees exceptional results for every print. Whether it&apos;s fine art printing service, archival photo printing service, or professional photograph printing, trust Framing World to deliver perfection every time. Our photo printing services are trusted nationwide.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <div className="relative z-40 bg-white">
+            <section className="relative z-10 border-t border-black/10 bg-white text-black">
+              <div className="flex w-full flex-col items-start justify-between gap-6 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:px-8 lg:py-20 min-[1920px]:px-14 min-[2400px]:px-20 min-[2400px]:py-28">
+                <div className="max-w-[540px] min-[2400px]:max-w-[780px]">
+                  <h2 className="type-section text-ink-900 min-[2400px]:text-[42px]">Ready to start your project?</h2>
+                  <p className="mt-3 text-[15px] leading-[1.7] text-ink-600 min-[2400px]:text-[22px]">
+                    Send us your artwork details for a quote, or message the studio on WhatsApp – we usually reply the same day.
+                  </p>
+                </div>
+                <CtaButtons title={page.title} />
+              </div>
+            </section>
+          </div>
         </div>
       </main>
     )
@@ -567,90 +636,6 @@ export default async function InfoPageRoute({
     page.slug === "gallery"
 
   if (page.slug === "mountcuttingservice") {
-    const scrubItems: ScrubDeckItem[] = [
-      {
-        id: "mount-cutting-precision",
-        mediaFirst: true,
-        mediaContent: (
-          <div className="relative h-[280px] w-full overflow-hidden sm:h-[380px] md:h-[440px] lg:h-full">
-            <Image
-              src="/images/pages/mountcuttingservice/precision-mount-cutting.jpg"
-              alt="Precision Mount Cutting Service – Best Framing in Delhi"
-              fill
-              quality={90}
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover object-center"
-            />
-          </div>
-        ),
-        textContent: (
-          <RichBlocks
-            uppercaseHeadings
-            blocks={[
-              {
-                type: "heading",
-                level: 2,
-                text: "Precision Mount Cutting Service – Best Framing in Delhi",
-              },
-              {
-                type: "paragraph",
-                text: "At Framing World, we specialize in custom mount cutting to enhance the look and protection of your artwork. Whether you need a mount for photo framing, painting framing, or custom framing in Delhi, we provide high-precision cutting with a variety of mount options, including:",
-              },
-              {
-                type: "list",
-                items: [
-                  "Chinese Mount – Traditional and decorative",
-                  "Acid-Free Mount – Prevents yellowing and deterioration",
-                  "Conservation Mount – Long-term preservation for valuable artwork",
-                  "Museum Mount – Archival-grade for museum-quality framing",
-                ],
-              },
-            ]}
-          />
-        ),
-      },
-      {
-        id: "mount-cutting-shapes",
-        mediaFirst: false,
-        mediaContent: (
-          <div className="relative h-[280px] w-full overflow-hidden sm:h-[380px] md:h-[440px] lg:h-full">
-            <Image
-              src="/images/pages/mountcuttingservice/custom-mount-shapes.jpg"
-              alt="Custom Mount Cutting in Any Shape"
-              fill
-              quality={90}
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover object-center"
-            />
-          </div>
-        ),
-        textContent: (
-          <RichBlocks
-            uppercaseHeadings
-            blocks={[
-              {
-                type: "heading",
-                level: 2,
-                text: "Custom Mount Cutting in Any Shape",
-              },
-              {
-                type: "paragraph",
-                text: 'We can cut mounts in any shape, including round, square, rectangular, oval, and round-edged designs, ensuring a perfect fit for your artwork. Our advanced cutting technology allows us to work with mounts up to 40" x 60" in size.',
-              },
-              {
-                type: "paragraph",
-                text: "At Framing World, you have the flexibility to buy high-quality mounts from us or bring your own, and we’ll cut it for you at very affordable prices.",
-              },
-              {
-                type: "paragraph",
-                text: "Looking for the best framing company in Delhi? Visit Framing World today for expert custom framing and mount cutting services!",
-              },
-            ]}
-          />
-        ),
-      },
-    ]
-
     return (
       <main className="flex-1 bg-white text-black">
         <header className="relative -mt-[52px] flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-black text-center lg:-mt-[72px] lg:min-h-[100vh]">
@@ -681,7 +666,58 @@ export default async function InfoPageRoute({
           </div>
         </header>
 
-        <PrintingScrubDeck items={scrubItems} />
+        <section className="bg-white px-4 py-14 text-black sm:px-8 sm:py-16 lg:px-12 lg:py-20 min-[1920px]:px-16 min-[2400px]:px-24 min-[2400px]:py-28">
+          <div className="mx-auto w-full max-w-[1060px] space-y-6 min-[1920px]:max-w-[1360px] min-[2400px]:max-w-[1760px] min-[2400px]:space-y-8">
+            <h2 className="font-heading text-[24px] leading-[1.25] text-ink-900 sm:text-[30px] min-[1920px]:text-[36px] min-[2400px]:text-[48px]">
+              Precision Mount Cutting Service – Best Framing in Delhi
+            </h2>
+            <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
+              At Framing World, we specialize in custom mount cutting to enhance the look and protection of your artwork. Whether you need a mount for photo framing, painting framing, or custom framing in Delhi, we provide high-precision cutting with a variety of mount options, including:
+            </p>
+            <ul className="list-disc space-y-2.5 pl-5 text-[15px] leading-[1.7] text-ink-600 marker:text-brand-cta sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:space-y-3.5 min-[2400px]:text-[24px]">
+              <li>Chinese Mount – Traditional and decorative</li>
+              <li>Acid-Free Mount – Prevents yellowing and deterioration</li>
+              <li>Conservation Mount – Long-term preservation for valuable artwork</li>
+              <li>Museum Mount – Archival-grade for museum-quality framing</li>
+            </ul>
+            <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[18px] min-[2400px]:text-[20px]">
+              Every mount board is cut on our computerized Valiani mat cutter for crisp 45° bevel edges, clean corners, and exact window alignments—ensuring your artwork sits securely without touching the glass.
+            </p>
+          </div>
+        </section>
+
+        <section className="w-full bg-white px-4 sm:px-8 lg:px-14">
+          <div className="relative h-[75vh] w-full overflow-hidden sm:h-[85vh] lg:h-screen">
+            <Image
+              src="/images/pages/mountcuttingservice/custom-mount-shapes.jpg"
+              alt="Precision Mount Cutting Service – Best Framing in Delhi"
+              fill
+              quality={95}
+              sizes="100vw"
+              className="object-cover object-center"
+            />
+          </div>
+        </section>
+
+        <section className="bg-white px-4 py-14 text-black sm:px-8 sm:py-16 lg:px-12 lg:py-20 min-[1920px]:px-16 min-[2400px]:px-24 min-[2400px]:py-28">
+          <div className="mx-auto w-full max-w-[1060px] space-y-6 min-[1920px]:max-w-[1360px] min-[2400px]:max-w-[1760px] min-[2400px]:space-y-8">
+            <h2 className="font-heading text-[24px] leading-[1.25] text-ink-900 sm:text-[30px] min-[1920px]:text-[36px] min-[2400px]:text-[48px]">
+              Custom Mount Cutting in Any Shape
+            </h2>
+            <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
+              We can cut mounts in any shape, including round, square, rectangular, oval, and round-edged designs, ensuring a perfect fit for your artwork. Our advanced cutting technology allows us to work with mounts up to 40&quot; x 60&quot; in size.
+            </p>
+            <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
+              We also create multi-window collage mounts, double-layer accent mats, and custom exhibition layouts for galleries, photographers, and interior designers with fast turnaround.
+            </p>
+            <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
+              At Framing World, you have the flexibility to buy high-quality mounts from us or bring your own, and we’ll cut it for you at very affordable prices.
+            </p>
+            <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
+              Looking for the best framing company in Delhi? Visit Framing World today for expert custom framing and mount cutting services!
+            </p>
+          </div>
+        </section>
 
         <StudioServices
           services={STUDIO_SERVICES.filter(
