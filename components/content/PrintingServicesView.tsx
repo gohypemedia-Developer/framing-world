@@ -77,164 +77,37 @@ export type ScrubDeckItem = {
  *   image from the side, and then item i+1's text fades in staggered on the cream half.
  */
 export function PrintingScrubDeck({ items }: { items: ScrubDeckItem[] }) {
-  const containerRef = useRef<HTMLDivElement>(null)
-  const slideRefs = useRef<(HTMLDivElement | null)[]>([])
-  const curtainRefs = useRef<(HTMLDivElement | null)[]>([])
-  const textRefs = useRef<(HTMLDivElement | null)[]>([])
-
-  useEffect(() => {
-    const container = containerRef.current
-    if (!container || items.length === 0) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-
-    const mm = gsap.matchMedia()
-    mm.add("(min-width: 1024px)", () => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: container,
-          start: "top 70%",
-          end: "bottom bottom",
-          scrub: 0.55,
-        },
-      })
-
-      // Initial entrance for slide 0: curtain wipes off image + text fades in.
-      const firstCurtain = curtainRefs.current[0]
-      const firstText = textRefs.current[0]
-      if (firstCurtain) {
-        tl.fromTo(
-          firstCurtain,
-          { scaleX: 1 },
-          {
-            scaleX: 0,
-            transformOrigin: items[0].mediaFirst ? "right center" : "left center",
-            ease: "none",
-            duration: 0.45,
-          },
-          0,
-        )
-      }
-      if (firstText) {
-        const targets = firstText.querySelectorAll("h2, h3, h4, p, ul")
-        tl.fromTo(
-          targets.length > 0 ? targets : [firstText],
-          { opacity: 0 },
-          { opacity: 1, stagger: 0.04, ease: "none", duration: 0.25 },
-          0.18,
-        )
-      }
-
-      // Transitions from slide i -> slide i+1 inside the same pinned viewport.
-      for (let i = 0; i < items.length - 1; i++) {
-        const stepStart = 0.75 + i * 1.15
-        const prevText = textRefs.current[i]
-        const nextSlide = slideRefs.current[i + 1]
-        const nextCurtain = curtainRefs.current[i + 1]
-        const nextText = textRefs.current[i + 1]
-
-        // 1. Previous section's text drifts upward and fades out.
-        if (prevText) {
-          tl.to(
-            prevText,
-            { y: -36, opacity: 0, ease: "none", duration: 0.35 },
-            stepStart,
-          )
-        }
-
-        // 2. Next section's cream panel rises from the bottom over the previous image.
-        if (nextSlide) {
-          tl.fromTo(
-            nextSlide,
-            { yPercent: 100 },
-            { yPercent: 0, ease: "none", duration: 0.55 },
-            stepStart + 0.08,
-          )
-        }
-
-        // 3. Cream curtain wipes horizontally to uncover the next image from the side.
-        if (nextCurtain) {
-          tl.fromTo(
-            nextCurtain,
-            { scaleX: 1 },
-            {
-              scaleX: 0,
-              transformOrigin: items[i + 1].mediaFirst ? "right center" : "left center",
-              ease: "none",
-              duration: 0.48,
-            },
-            stepStart + 0.32,
-          )
-        }
-
-        // 4. Next section's text fades in staggered while staying stationary.
-        if (nextText) {
-          const targets = nextText.querySelectorAll("h2, h3, h4, p, ul")
-          tl.fromTo(
-            targets.length > 0 ? targets : [nextText],
-            { opacity: 0 },
-            { opacity: 1, stagger: 0.04, ease: "none", duration: 0.25 },
-            stepStart + 0.52,
-          )
-        }
-      }
-    })
-
-    return () => mm.revert()
-  }, [items])
-
   if (items.length === 0) return null
 
   return (
-    <div
-      ref={containerRef}
-      style={{ ["--deck-vh" as string]: `${Math.max(180, items.length * 115)}vh` }}
-      className="relative z-20 w-full bg-brand-cream lg:h-[var(--deck-vh)]"
-    >
-      <div className="w-full lg:sticky lg:top-[64px] lg:h-[calc(100vh-64px)] lg:overflow-hidden">
-        {items.map((item, idx) => (
+    <div className="relative z-20 w-full bg-brand-cream">
+      {items.map((item, idx) => (
+        <div
+          key={item.id}
+          id={item.id}
+          className={cn(
+            "grid w-full items-stretch bg-brand-cream lg:grid-cols-2",
+            idx > 0 && "border-t border-black/10",
+          )}
+        >
           <div
-            key={item.id}
-            id={item.id}
-            ref={(el) => {
-              slideRefs.current[idx] = el
-            }}
-            style={{ zIndex: 10 + idx }}
             className={cn(
-              "grid w-full items-stretch bg-brand-cream lg:absolute lg:inset-0 lg:h-full lg:grid-cols-2",
-              idx > 0 && "border-t border-black/10 lg:border-t-0",
+              "relative flex min-h-[280px] w-full items-center justify-center overflow-hidden bg-brand-cream sm:min-h-[380px] lg:min-h-[480px]",
+              !item.mediaFirst && "lg:order-2",
             )}
           >
-            <div
-              className={cn(
-                "relative flex min-h-[280px] w-full items-center justify-center overflow-hidden bg-brand-cream sm:min-h-[380px] lg:h-full",
-                !item.mediaFirst && "lg:order-2",
-              )}
-            >
-              <div className="flex h-full w-full items-center justify-center">
-                {item.mediaContent}
-              </div>
-              <div
-                ref={(el) => {
-                  curtainRefs.current[idx] = el
-                }}
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-[2px] z-10 hidden bg-brand-cream will-change-transform lg:block"
-              />
-            </div>
-
-            <div className="flex flex-col justify-center bg-brand-cream px-5 py-10 sm:px-10 sm:py-14 lg:px-16 xl:px-24 min-[1920px]:px-28 min-[2400px]:px-36">
-              <div
-                ref={(el) => {
-                  textRefs.current[idx] = el
-                }}
-                className="max-w-[580px] min-[1920px]:max-w-[720px] min-[2400px]:max-w-[860px] [&_h2]:min-[1920px]:text-[34px] [&_h2]:min-[2400px]:text-[42px] [&_h3]:min-[1920px]:text-[28px] [&_h3]:min-[2400px]:text-[34px] [&_p]:min-[1920px]:text-[18px] [&_p]:min-[2400px]:text-[21px] [&_p]:min-[2400px]:leading-[1.75]"
-              >
-                {item.textContent}
-              </div>
+            <div className="flex h-full w-full items-center justify-center">
+              {item.mediaContent}
             </div>
           </div>
-        ))}
-      </div>
+
+          <div className="flex flex-col justify-center bg-brand-cream px-5 py-10 sm:px-10 sm:py-14 lg:px-16 xl:px-24 min-[1920px]:px-28 min-[2400px]:px-36">
+            <div className="max-w-[580px] min-[1920px]:max-w-[720px] min-[2400px]:max-w-[860px] [&_h2]:min-[1920px]:text-[34px] [&_h2]:min-[2400px]:text-[42px] [&_h3]:min-[1920px]:text-[28px] [&_h3]:min-[2400px]:text-[34px] [&_p]:min-[1920px]:text-[18px] [&_p]:min-[2400px]:text-[21px] [&_p]:min-[2400px]:leading-[1.75]">
+              {item.textContent}
+            </div>
+          </div>
+        </div>
+      ))}
     </div>
   )
 }

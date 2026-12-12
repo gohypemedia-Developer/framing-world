@@ -512,7 +512,7 @@ export default async function InfoPageRoute({
             className="relative z-10 -mt-[52px] flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden bg-[#101822] px-4 py-12 text-white sm:px-6 lg:-mt-[72px] lg:min-h-[100vh]"
           >
             <Image
-              src="/images/pages/printing-services/hero-printing-v2.jpg"
+              src="/images/pages/printing-services/hero-printing-v3.png"
               alt="Framing World fine art and archival printing services in Delhi"
               fill
               priority
@@ -555,7 +555,7 @@ export default async function InfoPageRoute({
             </div>
           </section>
 
-          <section className="relative z-20 w-full bg-white px-4 sm:px-8 lg:px-14">
+          <section className="relative z-10 w-full bg-white px-4 sm:px-8 lg:px-14">
             <div className="relative h-[75vh] w-full overflow-hidden sm:h-[85vh] lg:h-screen">
               <Image
                 src="/images/pages/printing-services/flatbed-uv-showcase.jpg"
@@ -568,7 +568,7 @@ export default async function InfoPageRoute({
             </div>
           </section>
 
-          <section className="relative z-40 flex min-h-[85vh] items-center bg-white px-4 py-14 text-black sm:px-8 sm:py-16 lg:min-h-screen lg:px-12 lg:py-24 min-[1920px]:px-16 min-[2400px]:px-24 min-[2400px]:py-32">
+          <section className="relative z-30 flex min-h-[85vh] items-center bg-white px-4 py-14 text-black sm:px-8 sm:py-16 lg:min-h-screen lg:px-12 lg:py-24 min-[1920px]:px-16 min-[2400px]:px-24 min-[2400px]:py-32">
             <div className="mx-auto w-full max-w-[1060px] space-y-10 sm:space-y-12 min-[1920px]:max-w-[1360px] min-[2400px]:max-w-[1760px] min-[2400px]:space-y-16">
               <div className="space-y-4 min-[2400px]:space-y-6">
                 <h2 className="font-heading text-[24px] leading-[1.25] text-ink-900 sm:text-[30px] min-[1920px]:text-[36px] min-[2400px]:text-[48px]">
@@ -666,7 +666,7 @@ export default async function InfoPageRoute({
           </div>
         </header>
 
-        <section className="bg-white px-4 py-14 text-black sm:px-8 sm:py-16 lg:px-12 lg:py-20 min-[1920px]:px-16 min-[2400px]:px-24 min-[2400px]:py-28">
+        <section className="relative z-20 bg-white px-4 py-14 text-black sm:px-8 sm:py-16 lg:px-12 lg:py-20 min-[1920px]:px-16 min-[2400px]:px-24 min-[2400px]:py-28">
           <div className="mx-auto w-full max-w-[1060px] space-y-6 min-[1920px]:max-w-[1360px] min-[2400px]:max-w-[1760px] min-[2400px]:space-y-8">
             <h2 className="font-heading text-[24px] leading-[1.25] text-ink-900 sm:text-[30px] min-[1920px]:text-[36px] min-[2400px]:text-[48px]">
               Precision Mount Cutting Service – Best Framing in Delhi
@@ -686,7 +686,7 @@ export default async function InfoPageRoute({
           </div>
         </section>
 
-        <section className="w-full bg-white px-4 sm:px-8 lg:px-14">
+        <section className="sticky top-0 z-10 w-full bg-white px-4 sm:px-8 lg:px-14">
           <div className="relative h-[75vh] w-full overflow-hidden sm:h-[85vh] lg:h-screen">
             <Image
               src="/images/pages/mountcuttingservice/custom-mount-shapes.jpg"
@@ -699,7 +699,7 @@ export default async function InfoPageRoute({
           </div>
         </section>
 
-        <section className="bg-white px-4 py-14 text-black sm:px-8 sm:py-16 lg:px-12 lg:py-20 min-[1920px]:px-16 min-[2400px]:px-24 min-[2400px]:py-28">
+        <section className="relative z-30 bg-white px-4 py-14 text-black sm:px-8 sm:py-16 lg:px-12 lg:py-20 min-[1920px]:px-16 min-[2400px]:px-24 min-[2400px]:py-28">
           <div className="mx-auto w-full max-w-[1060px] space-y-6 min-[1920px]:max-w-[1360px] min-[2400px]:max-w-[1760px] min-[2400px]:space-y-8">
             <h2 className="font-heading text-[24px] leading-[1.25] text-ink-900 sm:text-[30px] min-[1920px]:text-[36px] min-[2400px]:text-[48px]">
               Custom Mount Cutting in Any Shape

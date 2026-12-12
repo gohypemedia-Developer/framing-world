@@ -84,6 +84,8 @@ const razorpayEnvSchema = z.object({
   RAZORPAY_KEY_SECRET: optionalString,
   RAZORPAY_WEBHOOK_SECRET: optionalString,
   NEXT_PUBLIC_RAZORPAY_KEY_ID: optionalString,
+  Live_API_Key: optionalString,
+  Live_Key_Secret: optionalString,
 })
 
 const siteEnvSchema = z.object({
@@ -134,7 +136,14 @@ export function getGoogleAuthEnv() {
 }
 
 export function getRazorpayEnv() {
-  razorpayEnv ??= razorpayEnvSchema.parse(process.env)
+  if (!razorpayEnv) {
+    const parsed = razorpayEnvSchema.parse(process.env)
+    razorpayEnv = {
+      ...parsed,
+      RAZORPAY_KEY_ID: parsed.RAZORPAY_KEY_ID || parsed.Live_API_Key,
+      RAZORPAY_KEY_SECRET: parsed.RAZORPAY_KEY_SECRET || parsed.Live_Key_Secret,
+    }
+  }
   return razorpayEnv
 }
 
