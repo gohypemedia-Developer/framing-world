@@ -686,7 +686,7 @@ export default async function InfoPageRoute({
           </div>
         </section>
 
-        <section className="sticky top-0 z-10 w-full bg-white px-4 sm:px-8 lg:px-14">
+        <section className="relative z-10 w-full bg-white px-4 sm:px-8 lg:px-14">
           <div className="relative h-[75vh] w-full overflow-hidden sm:h-[85vh] lg:h-screen">
             <Image
               src="/images/pages/mountcuttingservice/custom-mount-shapes.jpg"
