@@ -6,9 +6,9 @@ import { useEffect, useRef, useState } from "react"
 import { HeroIntro } from "@/components/home/HeroIntro"
 import type { HomeHeroBanner } from "@/lib/store/banners"
 
-const FRAME_COUNT = 360
+const FRAME_COUNT = 240
 const frameSrc = (i: number) =>
-  `/framing_frames_jpg_1920_full_quality/frame_${String(i + 1).padStart(4, "0")}.jpg`
+  `/framing_world_webp_frames/frame_${String(i + 1).padStart(4, "0")}.webp`
 
 /** Frames that must be loaded before the intro opens onto the hero. */
 const READY_FRAMES = 60

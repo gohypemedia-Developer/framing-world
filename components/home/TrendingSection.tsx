@@ -514,7 +514,10 @@ export function ProductCardView({
             </span>
           ) : null}
           <span className={isCompact ? "font-medium text-ink-900" : "font-normal text-black"}>
-            {displayPrice}
+            {displayPrice !== "Price on request" &&
+            (sizesList.length > 1 || Object.keys(product.priceBySize ?? {}).length > 1)
+              ? `From ${displayPrice}`
+              : displayPrice}
           </span>
           {discountPercent > 0 ? (
             <span className="text-[10px] font-normal uppercase tracking-normal text-[#ed0000]">
@@ -571,14 +574,29 @@ export function ProductCardView({
   )
 }
 
-export function TrendingSection({ products = [] }: { products?: ProductCard[] }) {
+/** Reusable 4-column product grid section for homepage showcases (e.g. Best Sellers, New Arrivals). */
+export function ProductGridSection({
+  id = "bestsellers",
+  title = "Best Sellers",
+  products = [],
+  viewAllHref = "/collections/best-selling-frames",
+  viewAllLabel = "View All",
+}: {
+  id?: string
+  title?: string
+  products?: ProductCard[]
+  viewAllHref?: string
+  viewAllLabel?: string
+}) {
+  if (products.length === 0) return null
+
   return (
     <section
-      id="bestsellers"
+      id={id}
       className="w-full scroll-mt-[var(--main-navbar-height)] bg-white px-3 sm:px-6 lg:px-8 py-10 md:py-16 text-black"
     >
       <h2 data-reveal="up" className="type-title">
-        Our Favourite
+        {title}
       </h2>
 
       <div className="reveal-stagger mt-6 sm:mt-8 grid grid-cols-2 gap-0.5 sm:gap-1 md:grid-cols-2 lg:grid-cols-4 items-start">
@@ -589,12 +607,23 @@ export function TrendingSection({ products = [] }: { products?: ProductCard[] })
 
       <div className="mt-8 flex justify-center">
         <Link
-          href="/shop"
+          href={viewAllHref}
           className="btn-sweep inline-flex h-11 items-center justify-center border border-black px-7 text-[14px] md:text-button font-normal uppercase"
         >
-          View All
+          {viewAllLabel}
         </Link>
       </div>
     </section>
+  )
+}
+
+export function TrendingSection({ products = [] }: { products?: ProductCard[] }) {
+  return (
+    <ProductGridSection
+      id="bestsellers"
+      title="Best Sellers"
+      products={products}
+      viewAllHref="/collections/best-selling-frames"
+    />
   )
 }

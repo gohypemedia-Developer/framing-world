@@ -39,6 +39,7 @@ const nextConfig: NextConfig = {
     root: path.resolve(__dirname),
   },
   images: {
+    unoptimized: true,
     qualities: [75, 90, 95],
     remotePatterns: [
       {

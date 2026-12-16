@@ -4,19 +4,18 @@ import { CollectionRail } from "@/components/collection/CollectionRail"
 
 import { HeroFrameScroll } from "@/components/home/HeroFrameScroll"
 import { CollectionCarousel } from "@/components/home/CollectionCarousel"
-import { EditorialSection } from "@/components/home/EditorialSection"
-import { MotionBannerSection } from "@/components/home/MotionBannerSection"
-import { RecommendedSection } from "@/components/home/RecommendedSection"
+// import { EditorialSection } from "@/components/home/EditorialSection"
+// import { ProductBannerSection } from "@/components/home/ProductBannerSection"
 import { AboutStudioSection } from "@/components/home/AboutStudioSection"
-import { ProductBannerSection } from "@/components/home/ProductBannerSection"
 import { LookbookCarousel } from "@/components/home/LookbookCarousel"
 import { LaunchOfferBar } from "@/components/home/LaunchOfferBar"
 import { FeatureBannerSection } from "@/components/home/FeatureBannerSection"
-import { TrendingSection } from "@/components/home/TrendingSection"
+import { ProductGridSection } from "@/components/home/TrendingSection"
 import { SplitBannerSection } from "@/components/home/SplitBannerSection"
 import { ProcessVideoSection } from "@/components/home/ProcessVideoSection"
 import { listPublishedProducts } from "@/lib/store/catalog"
 import { getHomeBanners } from "@/lib/store/banners"
+import { filterSharedCardImages } from "@/lib/server/filter-shared-card-images"
 
 export const dynamic = "force-dynamic"
 
@@ -28,21 +27,35 @@ export const metadata: Metadata = {
 
 const getCachedHomeData = unstable_cache(
   async () => {
-    const [products, banners] = await Promise.all([
-      listPublishedProducts({ take: 14 }),
+    const [bestSellerProducts, newestProducts, banners] = await Promise.all([
+      listPublishedProducts({ collectionId: "best-selling-frames", take: 8 }),
+      listPublishedProducts({ take: 16 }),
       getHomeBanners(),
     ])
-    return { products, banners }
+    return { bestSellerProducts, newestProducts, banners }
   },
   ["home-page-data"],
   { revalidate: 30 },
 )
 
 export default async function Home() {
-  const { products, banners } = await getCachedHomeData()
-  
-  // "You May Also Like" shows the next 6 products after the 8 in Our Favourite.
-  const alsoLike = products.length >= 14 ? products.slice(8, 14) : products.slice(0, 6)
+  const { bestSellerProducts, newestProducts, banners } = await getCachedHomeData()
+
+  const rawBestSellers =
+    bestSellerProducts.length >= 4 ? bestSellerProducts.slice(0, 8) : newestProducts.slice(0, 8)
+  const bestSellerIds = new Set(rawBestSellers.map((product) => product.id))
+  const uniqueNewest = newestProducts.filter((product) => !bestSellerIds.has(product.id))
+  const rawNewArrivals = (uniqueNewest.length >= 4 ? uniqueNewest : newestProducts).slice(0, 8)
+
+  const cleanedCards = filterSharedCardImages([...rawBestSellers, ...rawNewArrivals])
+  const bestSellers = cleanedCards.slice(0, rawBestSellers.length).map((product) => ({
+    ...product,
+    badge: product.badge || "Best Seller",
+  }))
+  const newArrivals = cleanedCards.slice(rawBestSellers.length).map((product) => ({
+    ...product,
+    badge: product.badge || "New",
+  }))
 
   // The launch offer bar, split banners and feature banner stay hidden unless
   // switched on in the dashboard.
@@ -52,15 +65,24 @@ export default async function Home() {
       <CollectionRail className="bg-white" />
       <SplitBannerSection banners={banners.split} />
       <LaunchOfferBar />
-      <TrendingSection products={products.slice(0, 8)} />
+      <ProductGridSection
+        id="new-arrivals"
+        title="New Arrivals"
+        products={newArrivals}
+        viewAllHref="/shop"
+      />
       <FeatureBannerSection banner={banners.feature} />
-      <MotionBannerSection banner={banners.middle} />
-      <CollectionCarousel slides={banners.denimCarousel} />
-      <EditorialSection banners={banners.editorial} />
       <ProcessVideoSection />
+      <ProductGridSection
+        id="bestsellers"
+        title="Best Sellers"
+        products={bestSellers}
+        viewAllHref="/collections/best-selling-frames"
+      />
+      <CollectionCarousel slides={banners.denimCarousel} title="Explore the Collections" />
+      {/* <EditorialSection banners={banners.editorial} /> */}
       <LookbookCarousel />
-      <ProductBannerSection banner={banners.bottom} />
-      <RecommendedSection products={alsoLike} />
+      {/* <ProductBannerSection banner={banners.bottom} /> */}
       <AboutStudioSection />
     </main>
   )

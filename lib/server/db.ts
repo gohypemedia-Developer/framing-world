@@ -19,10 +19,28 @@ if (globalForPrisma.schemaVersion !== SCHEMA_VERSION) {
 
 let prisma = globalForPrisma.prisma
 
+function withExplicitSslMode(connectionString: string) {
+  try {
+    const parsed = new URL(connectionString)
+    const sslmode = parsed.searchParams.get("sslmode")
+    if (
+      sslmode &&
+      ["prefer", "require", "verify-ca"].includes(sslmode) &&
+      !parsed.searchParams.has("uselibpqcompat")
+    ) {
+      parsed.searchParams.set("sslmode", "verify-full")
+      return parsed.toString()
+    }
+  } catch {
+    // Keep original string if it is not a standard URL.
+  }
+  return connectionString
+}
+
 function createPrismaClient() {
   const { DATABASE_URL } = getDatabaseEnv()
   const adapter = new PrismaPg({
-    connectionString: DATABASE_URL,
+    connectionString: withExplicitSslMode(DATABASE_URL),
     connectionTimeoutMillis: 20_000,
     max: 10,
   })

@@ -20,12 +20,20 @@ type CategoryTile = {
 
 /** Shown until the carousel slides are set in Dashboard → Banners. */
 const DEFAULT_TILES: CategoryTile[] = [
-  { id: "default-wall-gallery", image: "/images/home/tile-frame-wall-gallery.jpg", alt: "Gallery wall of black frames with family photographs", label: "Wall Gallery", href: "/collections/wall-gallery" },
-  { id: "default-wooden-frames", image: "/images/home/hero-2.webp", alt: "Three framed landscape prints above a sofa", label: "Imported Wooden Frames", href: "/collections/imported-wooden-frames" },
-  { id: "default-fine-art-prints", image: "/images/home/home-consultation.jpg", alt: "Canvas print hung above an artist's bench", label: "Fine Art Prints", href: "/collections/fine-art-prints" },
-  { id: "default-digital-fine-art", image: "/images/home/hero-3.webp", alt: "Framed fine art prints arranged on a picture ledge", label: "Digital Fine Art", href: "/collections/best-selling-frames" },
-  { id: "default-mouldings", image: "/images/home/hero-1.jpg", alt: "Wall of frame moulding samples at the Framing World studio", label: "Mouldings", href: "/collections/molding" },
+  { id: "default-wall-gallery", image: "/images/home/collection-wall-gallery.jpg", alt: "Symmetrical multi-frame wall gallery above an oak credenza", label: "Wall Gallery", href: "/collections/wall-gallery" },
+  { id: "default-wooden-frames", image: "/images/home/collection-wooden-frames.jpg", alt: "Handcrafted solid walnut, oak, and teak wooden frames", label: "Imported Wooden Frames", href: "/collections/imported-wooden-frames" },
+  { id: "default-fine-art-prints", image: "/images/home/collection-fine-art-prints.jpg", alt: "Archival giclee fine art prints on cotton rag paper", label: "Fine Art Prints", href: "/collections/fine-art-prints" },
+  { id: "default-digital-fine-art", image: "/images/home/collection-digital-fine-art.jpg", alt: "Vibrant framed digital fine art prints on an accent wall", label: "Digital Fine Art", href: "/collections/best-selling-frames" },
+  { id: "default-mouldings", image: "/images/home/collection-mouldings.jpg", alt: "Custom frame moulding corner samples on a studio display board", label: "Mouldings", href: "/collections/molding" },
 ]
+
+const GENERATED_IMAGE_BY_LEGACY_PATH: Record<string, string> = {
+  "/images/home/tile-frame-wall-gallery.jpg": "/images/home/collection-wall-gallery.jpg",
+  "/images/home/hero-2.webp": "/images/home/collection-wooden-frames.jpg",
+  "/images/home/home-consultation.jpg": "/images/home/collection-fine-art-prints.jpg",
+  "/images/home/hero-3.webp": "/images/home/collection-digital-fine-art.jpg",
+  "/images/home/hero-1.jpg": "/images/home/collection-mouldings.jpg",
+}
 
 function slugify(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
@@ -37,7 +45,7 @@ function toTile(slide: HomeCarouselSlide): CategoryTile {
   const link = slide.ctaLink?.trim()
   return {
     id: slide.id,
-    image: slide.desktopImageUrl,
+    image: GENERATED_IMAGE_BY_LEGACY_PATH[slide.desktopImageUrl] ?? slide.desktopImageUrl,
     alt: slide.title || `${label} collection`,
     label,
     desktopFocus: slide.desktopFocus,
@@ -82,7 +90,15 @@ function TileCard({ tile, hidden }: { tile: CategoryTile; hidden: boolean }) {
 }
 
 /** Collection tiles in a continuously scrolling, draggable strip (repeats forever). */
-export function CollectionCarousel({ slides }: { slides?: HomeCarouselSlide[] }) {
+export function CollectionCarousel({
+  slides,
+  title = "Explore the Collections",
+  viewAllHref = "/collections/shop",
+}: {
+  slides?: HomeCarouselSlide[]
+  title?: string
+  viewAllHref?: string
+}) {
   const tiles = slides && slides.length > 0 ? slides.map(toTile) : DEFAULT_TILES
   const looping = [...tiles, ...tiles, ...tiles]
 
@@ -99,12 +115,22 @@ export function CollectionCarousel({ slides }: { slides?: HomeCarouselSlide[] })
   } = useContinuousDraggableCarousel({ slideCount: tiles.length })
 
   return (
-    <section className="w-full bg-white">
-      <h2 className="sr-only">Shop by collection</h2>
+    <section id="collections" className="w-full scroll-mt-[var(--main-navbar-height)] bg-white py-10 md:py-16 text-black">
+      <div className="mb-6 flex items-baseline justify-between px-3 sm:mb-8 sm:px-6 lg:px-8">
+        <h2 data-reveal="up" className="type-title">
+          {title}
+        </h2>
+        <Link
+          href={viewAllHref}
+          className="text-xs font-normal uppercase tracking-wider text-black underline-offset-4 hover:underline sm:text-sm"
+        >
+          View All
+        </Link>
+      </div>
       <div
         ref={viewportRef}
         className="continuous-carousel-viewport"
-        aria-label="Shop by collection"
+        aria-label={title}
         onPointerEnter={onPointerEnter}
         onPointerLeave={onPointerLeave}
         onPointerDown={onPointerDown}
