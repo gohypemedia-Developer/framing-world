@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache"
 export type BannerTextAlignment = "LEFT" | "CENTER" | "RIGHT"
 import { getHomeBanners as dalGetHomeBanners } from "@/lib/server/dal/banners"
 
@@ -215,14 +216,22 @@ export const HOME_BANNERS: HomeBanners = {
   ],
 }
 
-export async function getHomeBanners(): Promise<HomeBanners> {
-  try {
-    const banners = await dalGetHomeBanners()
-    if (banners) {
-      return banners as unknown as HomeBanners
+const getCachedHomeBanners = unstable_cache(
+  async (): Promise<HomeBanners> => {
+    try {
+      const banners = await dalGetHomeBanners()
+      if (banners) {
+        return banners as unknown as HomeBanners
+      }
+    } catch (error) {
+      console.error("[banners] DB getHomeBanners failed, using fallback:", error)
     }
-  } catch (error) {
-    console.error("[banners] DB getHomeBanners failed, using fallback:", error)
-  }
-  return HOME_BANNERS
+    return HOME_BANNERS
+  },
+  ["store-home-banners"],
+  { revalidate: 300, tags: ["banners"] },
+)
+
+export async function getHomeBanners(): Promise<HomeBanners> {
+  return getCachedHomeBanners()
 }

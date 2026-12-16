@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache"
 import collectionsJson from "@/content/framingworld/catalog/collections.json"
 import productsJson from "@/content/framingworld/catalog/products.json"
 import type { ProductCard } from "@/components/home/TrendingSection"
@@ -122,31 +123,51 @@ function toCard(product: CatalogProduct): CatalogProductCard {
   }
 }
 
+const getCachedPublishedProducts = unstable_cache(
+  async (
+    collectionId: string | undefined,
+    excludeProductId: string | undefined,
+    take: number | undefined,
+    idsKey: string | undefined,
+  ): Promise<CatalogProductCard[]> => {
+    const ids = idsKey ? idsKey.split("\0") : undefined
+    const options = { collectionId, excludeProductId, take, ids }
+    try {
+      const dbProducts = await dalListPublishedProducts(options)
+      if (dbProducts !== undefined && dbProducts !== null) {
+        return dbProducts as CatalogProductCard[]
+      }
+    } catch (error) {
+      console.error("[catalog] DB listPublishedProducts failed, using fallback:", error)
+    }
+
+    let list: CatalogProduct[]
+    if (options.ids) {
+      list = options.ids.map((id) => productByHandle.get(id)).filter((p): p is CatalogProduct => Boolean(p))
+    } else if (options.collectionId) {
+      list = (collectionByHandle.get(options.collectionId)?.productHandles ?? [])
+        .map((handle) => productByHandle.get(handle))
+        .filter((p): p is CatalogProduct => Boolean(p))
+    } else {
+      list = newestFirst
+    }
+    if (options.excludeProductId) list = list.filter((product) => product.handle !== options.excludeProductId)
+    if (options.take !== undefined) list = list.slice(0, options.take)
+    return list.map(toCard)
+  },
+  ["store-published-products"],
+  { revalidate: 300, tags: ["catalog"] },
+)
+
 export async function listPublishedProducts(
   options: { collectionId?: string; excludeProductId?: string; take?: number; ids?: string[] } = {},
 ): Promise<CatalogProductCard[]> {
-  try {
-    const dbProducts = await dalListPublishedProducts(options)
-    if (dbProducts !== undefined && dbProducts !== null) {
-      return dbProducts as CatalogProductCard[]
-    }
-  } catch (error) {
-    console.error("[catalog] DB listPublishedProducts failed, using fallback:", error)
-  }
-
-  let list: CatalogProduct[]
-  if (options.ids) {
-    list = options.ids.map((id) => productByHandle.get(id)).filter((p): p is CatalogProduct => Boolean(p))
-  } else if (options.collectionId) {
-    list = (collectionByHandle.get(options.collectionId)?.productHandles ?? [])
-      .map((handle) => productByHandle.get(handle))
-      .filter((p): p is CatalogProduct => Boolean(p))
-  } else {
-    list = newestFirst
-  }
-  if (options.excludeProductId) list = list.filter((product) => product.handle !== options.excludeProductId)
-  if (options.take !== undefined) list = list.slice(0, options.take)
-  return list.map(toCard)
+  return getCachedPublishedProducts(
+    options.collectionId,
+    options.excludeProductId,
+    options.take,
+    options.ids?.join("\0"),
+  )
 }
 
 /* ───────────────────────────── Product page ───────────────────────────── */
@@ -168,97 +189,105 @@ function textLines(text: string) {
 
 const LEGACY_SLUG_BY_NEW = new Map(Object.entries(PRODUCT_SLUG_REDIRECTS).map(([from, to]) => [to, from]))
 
+const getCachedProductBySlug = unstable_cache(
+  async (slug: string): Promise<CatalogProductDetail | null> => {
+    try {
+      const dbProduct = await dalGetProductBySlug(slug)
+      if (dbProduct) {
+        return dbProduct as unknown as CatalogProductDetail
+      }
+      // Renamed URL served before the slug migration has run on this database.
+      const legacySlug = LEGACY_SLUG_BY_NEW.get(slug)
+      const legacyProduct = legacySlug ? await dalGetProductBySlug(legacySlug) : null
+      if (legacyProduct) {
+        return { ...legacyProduct, slug } as unknown as CatalogProductDetail
+      }
+    } catch (error) {
+      console.error("[catalog] DB getProductBySlug failed, using fallback:", error)
+    }
+
+    const product = productByHandle.get(slug)
+    if (!product) return null
+
+    const choices = choicesFor(product)
+    const category = categoryOf(product)
+    const shared = DEFAULT_SITE_CONTENT.productPage
+    const first = product.variants[0]
+    const gallery = product.images.map((image) => ({ src: image.src, alt: image.alt || product.title, objectPosition: "center" }))
+
+    const primary = product.category ? collectionByHandle.get(product.category) : undefined
+    const moreFromProducts = primary
+      ? (await listPublishedProducts({ collectionId: primary.handle, excludeProductId: product.handle, take: 8 }))
+      : []
+
+    const shippingSections = (
+      [
+        ["Shipping", shared.shipping],
+        ["Returns", shared.returns],
+      ] as const
+    )
+      .map(([title, text]) => ({ title, lines: textLines(text) }))
+      .filter((section) => section.lines.length > 0)
+
+    return {
+      id: product.handle,
+      slug: product.handle,
+      isDraft: false,
+      editLabel: (category?.name ?? "Framing World").toUpperCase(),
+      title: product.title,
+      seoTitle: "",
+      seoDescription: "",
+      breadcrumb: [
+        { label: "Homepage", href: "/" },
+        { label: "Collections", href: "/collections" },
+        ...(category ? [{ label: category.name, href: `/collections/${category.slug}` }] : []),
+        { label: product.title },
+      ],
+      originalPrice: first?.compareAtPrice ? rupees(first.compareAtPrice) : null,
+      price: first ? rupees(first.price) : "Price on request",
+      description: product.description,
+      subtitle: "",
+      modelInfo: "",
+      fitNote: "",
+      fitHeadline: "",
+      fitText: "",
+      features: [],
+      highlightStrip: [],
+      bundleLine: "",
+      origin: shared.origin,
+      shippingSections,
+      highlightsIntro: "",
+      highlights: [],
+      lifestyleImage: null,
+      moreFrom:
+        primary && moreFromProducts.length > 0
+          ? { title: primary.title, href: `/collections/${primary.handle}`, products: moreFromProducts }
+          : null,
+      completeLookProducts: [],
+      alsoLikeIds: [],
+      offers: [],
+      details: [],
+      detailsBody: product.description,
+      careNotes: [],
+      shippingNotes: shippingSections.flatMap((section) => section.lines),
+      colorName: "Default",
+      colors: [{ name: "Default", value: "#203b59" }],
+      sizes: choices.map((choice) => choice.size),
+      optionGroups: buildOptionGroups(choices),
+      variantChoices: choices,
+      priceBySize: priceBySize(choices),
+      gallery: gallery.length > 0 ? gallery : [{ src: "/images/home/home-consultation.jpg", alt: product.title, objectPosition: "center" }],
+      deliveryPerks: [],
+      completeLook: gallery.slice(0, 3),
+      fitType: "regular",
+    }
+  },
+  ["store-product-by-slug"],
+  { revalidate: 300, tags: ["catalog"] },
+)
+
 export async function getProductBySlug(slug: string): Promise<CatalogProductDetail | null> {
-  try {
-    const dbProduct = await dalGetProductBySlug(slug)
-    if (dbProduct) {
-      return dbProduct as unknown as CatalogProductDetail
-    }
-    // Renamed URL served before the slug migration has run on this database.
-    const legacySlug = LEGACY_SLUG_BY_NEW.get(slug)
-    const legacyProduct = legacySlug ? await dalGetProductBySlug(legacySlug) : null
-    if (legacyProduct) {
-      return { ...legacyProduct, slug } as unknown as CatalogProductDetail
-    }
-  } catch (error) {
-    console.error("[catalog] DB getProductBySlug failed, using fallback:", error)
-  }
-
-  const product = productByHandle.get(slug)
-  if (!product) return null
-
-  const choices = choicesFor(product)
-  const category = categoryOf(product)
-  const shared = DEFAULT_SITE_CONTENT.productPage
-  const first = product.variants[0]
-  const gallery = product.images.map((image) => ({ src: image.src, alt: image.alt || product.title, objectPosition: "center" }))
-
-  const primary = product.category ? collectionByHandle.get(product.category) : undefined
-  const moreFromProducts = primary
-    ? (await listPublishedProducts({ collectionId: primary.handle, excludeProductId: product.handle, take: 8 }))
-    : []
-
-  const shippingSections = (
-    [
-      ["Shipping", shared.shipping],
-      ["Returns", shared.returns],
-    ] as const
-  )
-    .map(([title, text]) => ({ title, lines: textLines(text) }))
-    .filter((section) => section.lines.length > 0)
-
-  return {
-    id: product.handle,
-    slug: product.handle,
-    isDraft: false,
-    editLabel: (category?.name ?? "Framing World").toUpperCase(),
-    title: product.title,
-    seoTitle: "",
-    seoDescription: "",
-    breadcrumb: [
-      { label: "Homepage", href: "/" },
-      { label: "Collections", href: "/collections" },
-      ...(category ? [{ label: category.name, href: `/collections/${category.slug}` }] : []),
-      { label: product.title },
-    ],
-    originalPrice: first?.compareAtPrice ? rupees(first.compareAtPrice) : null,
-    price: first ? rupees(first.price) : "Price on request",
-    description: product.description,
-    subtitle: "",
-    modelInfo: "",
-    fitNote: "",
-    fitHeadline: "",
-    fitText: "",
-    features: [],
-    highlightStrip: [],
-    bundleLine: "",
-    origin: shared.origin,
-    shippingSections,
-    highlightsIntro: "",
-    highlights: [],
-    lifestyleImage: null,
-    moreFrom:
-      primary && moreFromProducts.length > 0
-        ? { title: primary.title, href: `/collections/${primary.handle}`, products: moreFromProducts }
-        : null,
-    completeLookProducts: [],
-    alsoLikeIds: [],
-    offers: [],
-    details: [],
-    detailsBody: product.description,
-    careNotes: [],
-    shippingNotes: shippingSections.flatMap((section) => section.lines),
-    colorName: "Default",
-    colors: [{ name: "Default", value: "#203b59" }],
-    sizes: choices.map((choice) => choice.size),
-    optionGroups: buildOptionGroups(choices),
-    variantChoices: choices,
-    priceBySize: priceBySize(choices),
-    gallery: gallery.length > 0 ? gallery : [{ src: "/images/home/home-consultation.jpg", alt: product.title, objectPosition: "center" }],
-    deliveryPerks: [],
-    completeLook: gallery.slice(0, 3),
-    fitType: "regular",
-  }
+  return getCachedProductBySlug(slug)
 }
 
 /* ───────────────────────────── Collections ───────────────────────────── */
@@ -283,29 +312,37 @@ export type PublishedCollectionDetail = {
   banner: { src: string; alt: string; href?: string; caption?: string } | null
 }
 
-export async function getPublishedCollectionBySlug(slug: string): Promise<PublishedCollectionDetail | null> {
-  try {
-    const dbCollection = await dalGetPublishedCollectionBySlug(slug)
-    if (dbCollection) {
-      return dbCollection as unknown as PublishedCollectionDetail
+const getCachedPublishedCollectionBySlug = unstable_cache(
+  async (slug: string): Promise<PublishedCollectionDetail | null> => {
+    try {
+      const dbCollection = await dalGetPublishedCollectionBySlug(slug)
+      if (dbCollection) {
+        return dbCollection as unknown as PublishedCollectionDetail
+      }
+    } catch (error) {
+      console.error("[catalog] DB getPublishedCollectionBySlug failed, using fallback:", error)
     }
-  } catch (error) {
-    console.error("[catalog] DB getPublishedCollectionBySlug failed, using fallback:", error)
-  }
 
-  const collection = collectionByHandle.get(slug)
-  if (!collection) return null
-  return {
-    id: collection.handle,
-    title: collection.title,
-    slug: collection.handle,
-    description: collection.description || null,
-    image: collectionCover(collection),
-    alt: collection.title,
-    products: await listPublishedProducts({ collectionId: collection.handle }),
-    editorialImages: [] as { src: string; alt: string; href?: string; caption?: string }[],
-    banner: null as { src: string; alt: string; href?: string; caption?: string } | null,
-  }
+    const collection = collectionByHandle.get(slug)
+    if (!collection) return null
+    return {
+      id: collection.handle,
+      title: collection.title,
+      slug: collection.handle,
+      description: collection.description || null,
+      image: collectionCover(collection),
+      alt: collection.title,
+      products: await listPublishedProducts({ collectionId: collection.handle }),
+      editorialImages: [] as { src: string; alt: string; href?: string; caption?: string }[],
+      banner: null as { src: string; alt: string; href?: string; caption?: string } | null,
+    }
+  },
+  ["store-collection-by-slug"],
+  { revalidate: 300, tags: ["catalog"] },
+)
+
+export async function getPublishedCollectionBySlug(slug: string): Promise<PublishedCollectionDetail | null> {
+  return getCachedPublishedCollectionBySlug(slug)
 }
 
 export type PublishedCollectionWithImages = {
@@ -319,36 +356,44 @@ export type PublishedCollectionWithImages = {
   images: { src: string; alt: string }[]
 }
 
-export async function listPublishedCollectionsWithImages(maxImages = 5): Promise<PublishedCollectionWithImages[]> {
-  try {
-    const dbCollections = await dalListPublishedCollectionsWithImages(maxImages)
-    if (dbCollections && dbCollections.length > 0) {
-      return dbCollections
+const getCachedPublishedCollectionsWithImages = unstable_cache(
+  async (maxImages: number): Promise<PublishedCollectionWithImages[]> => {
+    try {
+      const dbCollections = await dalListPublishedCollectionsWithImages(maxImages)
+      if (dbCollections && dbCollections.length > 0) {
+        return dbCollections
+      }
+    } catch (error) {
+      console.error("[catalog] DB listPublishedCollectionsWithImages failed, using fallback:", error)
     }
-  } catch (error) {
-    console.error("[catalog] DB listPublishedCollectionsWithImages failed, using fallback:", error)
-  }
 
-  return collections.map((collection) => {
-    const cover = collectionCover(collection)
-    const productImages = collection.productHandles
-      .map((handle) => productByHandle.get(handle))
-      .filter((p): p is CatalogProduct => Boolean(p))
-      .flatMap((product) => (product.images[0] ? [{ src: product.images[0].src, alt: product.title }] : []))
-    const images = [{ src: cover, alt: collection.title }, ...productImages.filter((image) => image.src !== cover)]
-      .filter((image) => image.src)
-      .slice(0, maxImages)
-    return {
-      id: collection.handle,
-      title: collection.title,
-      slug: collection.handle,
-      description: collection.description || null,
-      productCount: collection.productHandles.length,
-      image: cover,
-      alt: collection.title,
-      images,
-    }
-  })
+    return collections.map((collection) => {
+      const cover = collectionCover(collection)
+      const productImages = collection.productHandles
+        .map((handle) => productByHandle.get(handle))
+        .filter((p): p is CatalogProduct => Boolean(p))
+        .flatMap((product) => (product.images[0] ? [{ src: product.images[0].src, alt: product.title }] : []))
+      const images = [{ src: cover, alt: collection.title }, ...productImages.filter((image) => image.src !== cover)]
+        .filter((image) => image.src)
+        .slice(0, maxImages)
+      return {
+        id: collection.handle,
+        title: collection.title,
+        slug: collection.handle,
+        description: collection.description || null,
+        productCount: collection.productHandles.length,
+        image: cover,
+        alt: collection.title,
+        images,
+      }
+    })
+  },
+  ["store-collections-with-images"],
+  { revalidate: 300, tags: ["catalog"] },
+)
+
+export async function listPublishedCollectionsWithImages(maxImages = 5): Promise<PublishedCollectionWithImages[]> {
+  return getCachedPublishedCollectionsWithImages(maxImages)
 }
 
 /* ───────────────────────────── Search ───────────────────────────── */
