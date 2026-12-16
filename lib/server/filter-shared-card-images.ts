@@ -5,6 +5,7 @@ import { existsSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 
 import type { ProductCard } from "@/components/home/TrendingSection"
+import { SHARED_CARD_IMAGE_PATHS } from "@/lib/server/shared-card-image-paths"
 
 const PUBLIC_DIR = path.join(process.cwd(), "public")
 
@@ -55,6 +56,7 @@ export function filterSharedCardImages<T extends ProductCard>(cards: T[]): T[] {
     const seen = new Set<string>()
     const filtered = sourceGallery.filter((url) => {
       if (!url) return false
+      if (SHARED_CARD_IMAGE_PATHS.has(url)) return false
       const sig = signatureByUrl.get(url)
       const dedupeKey = sig || url
       if (seen.has(dedupeKey)) return false
