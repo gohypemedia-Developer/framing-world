@@ -1783,11 +1783,11 @@
   },
   "premium-gold-printing": {
     "slug": "premium-gold-printing",
-    "title": "Gold Printing",
-    "navLabel": "Premium Gold Printing",
+    "title": "Gold Leaf",
+    "navLabel": "Premium Gold Leaf",
     "sourceUrl": "https://framingworld.in/pages/premium-gold-printing",
-    "metaTitle": "Gold Printing Services in Delhi | Premium Gold Printing",
-    "metaDescription": "Add a rich, metallic gold finish to artwork, calligraphy, names and monograms, logos, certificates and keepsakes with Framing World's Gold Printing service.",
+    "metaTitle": "Gold Leaf Services in Delhi | Premium Gold Leaf",
+    "metaDescription": "Add a rich, metallic gold finish to artwork, calligraphy, names and monograms, logos, certificates and keepsakes with Framing World's Gold Leaf service.",
     "image": "/images/pages/printing-services/gold-printing-hero.jpg",
     "sections": [
       {
@@ -1796,7 +1796,7 @@
           {
             "type": "heading",
             "level": 2,
-            "text": "Premium Gold Printing"
+            "text": "Premium Gold Leaf"
           },
           {
             "type": "paragraph",
@@ -1812,7 +1812,7 @@
           },
           {
             "type": "paragraph",
-            "text": "[Request a quote](/quote?details=Premium%20Gold%20Printing) or [contact our studio](/contact) with your size and design."
+            "text": "[Request a quote](/quote?details=Premium%20Gold%20Leaf) or [contact our studio](/contact) with your size and design."
           }
         ]
       },
@@ -1835,7 +1835,7 @@
           {
             "type": "image",
             "src": "/images/pages/printing-services/mounting.jpg",
-            "alt": "Framing World gold printing and archival mounting studio"
+            "alt": "Framing World gold leaf and archival mounting studio"
           }
         ]
       }

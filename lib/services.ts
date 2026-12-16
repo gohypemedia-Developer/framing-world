@@ -20,7 +20,7 @@ export const STUDIO_SERVICES: StudioService[] = [
     featured: true,
   },
   {
-    title: "Premium Gold Printing",
+    title: "Premium Gold Leaf",
     text: "A luminous metallic gold finish for artwork, calligraphy, certificates and keepsakes.",
     href: "/pages/premium-gold-printing",
     image: "/images/pages/printing-services/gold-printing-slide-02.jpg",
