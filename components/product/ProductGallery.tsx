@@ -37,7 +37,7 @@ export function ProductGallery({
           {images.map((image, index) => (
             <figure
               key={`mobile-${image.src}-${index}`}
-              className="relative aspect-[3/4] max-h-[460px] w-full min-w-full shrink-0 snap-center overflow-hidden bg-[#efefef]"
+              className="relative aspect-[3/4] max-h-[460px] w-full min-w-full shrink-0 snap-center overflow-hidden bg-white"
             >
               <Image
                 src={image.src}
@@ -50,7 +50,7 @@ export function ProductGallery({
                     ? { objectPosition: image.objectPosition }
                     : undefined
                 }
-                className="object-cover"
+                className="object-contain object-center"
               />
             </figure>
           ))}
@@ -101,7 +101,7 @@ export function ProductGallery({
         {images.map((image, index) => (
           <figure
             key={`desktop-${image.src}-${index}`}
-            className="relative aspect-[13/18] overflow-hidden bg-[#efefef]"
+            className="relative aspect-[13/18] overflow-hidden bg-white"
           >
             <Image
               src={image.src}
@@ -114,7 +114,7 @@ export function ProductGallery({
                   ? { objectPosition: image.objectPosition }
                   : undefined
               }
-              className="object-cover"
+              className="object-contain object-center"
             />
           </figure>
         ))}

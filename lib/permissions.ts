@@ -28,6 +28,7 @@ export const PERMISSION_MODULE_KEYS = [
   "categories",
   "collections",
   "banners",
+  "blogs",
   "customers",
   "discounts",
   "analytics",
@@ -53,6 +54,9 @@ export type PermissionKey =
   | "banners.view"
   | "banners.manage"
   | "banners.delete"
+  | "blogs.view"
+  | "blogs.manage"
+  | "blogs.delete"
   | "customers.view"
   | "customers.manage"
   | "customers.delete"
@@ -120,6 +124,16 @@ export const PERMISSION_MODULES: PermissionModule[] = [
       { key: "banners.view", label: "View", description: "See banners and the media library." },
       { key: "banners.manage", label: "Manage", description: "Create, edit, reorder and toggle banners; upload media." },
       { key: "banners.delete", label: "Delete", description: "Delete banners and stored media files." },
+    ],
+  },
+  {
+    key: "blogs",
+    label: "Blogs",
+    description: "Storefront blog posts and articles.",
+    permissions: [
+      { key: "blogs.view", label: "View", description: "See blog posts." },
+      { key: "blogs.manage", label: "Manage", description: "Create, edit, publish or unpublish blog posts." },
+      { key: "blogs.delete", label: "Delete", description: "Delete blog posts." },
     ],
   },
   {
@@ -217,6 +231,7 @@ export const DASHBOARD_ROUTE_PERMISSIONS: Array<{ prefix: string; permission: Pe
   { prefix: "/dashboard/analytics", permission: "analytics.view" },
   { prefix: "/dashboard/taxes", permission: "taxes.view" },
   { prefix: "/dashboard/banners", permission: "banners.view" },
+  { prefix: "/dashboard/blogs", permission: "blogs.view" },
 ]
 
 export function permissionForRoute(url: string): PermissionKey | null {

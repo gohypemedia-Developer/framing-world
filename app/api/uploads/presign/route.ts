@@ -29,7 +29,9 @@ function createLocalUploadResponse(input: ImageUploadRequest) {
       ? "collections"
       : input.scope === "banner"
         ? "banners"
-        : "products"
+        : input.scope === "blog"
+          ? "blogs"
+          : "products"
   const objectKey = `uploads/${folder}/${new Date().getUTCFullYear()}/${randomUUID()}.${extension}`
   const uploadUrl = new URL("/api/uploads/local", "http://localhost")
   uploadUrl.searchParams.set("objectKey", objectKey)
@@ -78,6 +80,7 @@ export async function POST(request: Request) {
     category: "categories.manage",
     collection: "collections.manage",
     banner: "banners.manage",
+    blog: "blogs.manage",
   }
   const requiredPermission = scopePermission[input.data.scope] ?? "products.manage"
   if (!hasPermission(user, requiredPermission)) {

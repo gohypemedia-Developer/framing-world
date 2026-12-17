@@ -23,6 +23,7 @@ import {
   PackageIcon,
   UsersRoundIcon,
   ImageIcon,
+  FileTextIcon,
   ReceiptTextIcon,
 } from "lucide-react"
 
@@ -43,6 +44,11 @@ const navMain: NavItem[] = [
     title: "Banners",
     url: "/dashboard/banners",
     icon: <ImageIcon />,
+  },
+  {
+    title: "Blogs",
+    url: "/dashboard/blogs",
+    icon: <FileTextIcon />,
   },
   {
     title: "Orders",

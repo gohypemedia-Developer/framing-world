@@ -24,7 +24,7 @@ export const uploadContentTypeSchema = z.enum([
 export const localImageObjectKeySchema = z
   .string()
   .regex(
-    /^uploads\/(?:(?:products|categories|collections|banners)\/\d{4}\/[0-9a-f-]{36}\.(?:avif|jpg|png|webp)|banners\/\d{4}\/[0-9a-f-]{36}\.(?:mp4|webm))$/,
+    /^uploads\/(?:(?:products|categories|collections|banners|blogs)\/\d{4}\/[0-9a-f-]{36}\.(?:avif|jpg|png|webp)|banners\/\d{4}\/[0-9a-f-]{36}\.(?:mp4|webm))$/,
     "Invalid local image key",
   )
 
@@ -53,7 +53,7 @@ export const imageUploadRequestSchema = imageUploadBaseSchema
     contentType: uploadContentTypeSchema,
     size: z.number().int().positive().max(MAX_BANNER_VIDEO_BYTES).optional(),
     sizeBytes: z.number().int().positive().max(MAX_BANNER_VIDEO_BYTES).optional(),
-    scope: z.enum(["product", "category", "collection", "banner"]).default("product"),
+    scope: z.enum(["product", "category", "collection", "banner", "blog"]).default("product"),
   })
   .refine((data) => data.size !== undefined || data.sizeBytes !== undefined, {
     message: "Image size is required",

@@ -134,16 +134,31 @@ function OfferCard({ code, headline, detail }: { code: string; headline: string;
 }
 
 function MiniProductCard({ product }: { product: HomeProductCard }) {
+  const hoverImage = product.gallery?.[1]
+  const hasHoverImage = Boolean(hoverImage && hoverImage !== product.image)
   return (
     <Link href={`/products/${product.slug}`} className="group block w-[180px] shrink-0 snap-start sm:w-[230px]">
-      <div data-row-media className="relative aspect-[230/304] overflow-hidden bg-[#efefef]">
+      <div data-row-media className="relative aspect-[230/304] overflow-hidden bg-white">
         {product.image ? (
           <Image
             src={product.image}
             alt={product.alt || product.title}
             fill
             sizes="230px"
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            className={
+              hasHoverImage
+                ? "object-contain object-center transition-opacity duration-300 group-hover:opacity-0"
+                : "object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]"
+            }
+          />
+        ) : null}
+        {hasHoverImage ? (
+          <Image
+            src={hoverImage!}
+            alt={`${product.alt || product.title} alternate view`}
+            fill
+            sizes="230px"
+            className="object-contain object-center opacity-0 transition-opacity duration-300 group-hover:opacity-100"
           />
         ) : null}
       </div>
@@ -609,8 +624,8 @@ export function ProductSummary({
               >
                 <div className="flex items-center gap-3 p-3">
                   {product.gallery[0]?.src ? (
-                    <div className="relative h-[72px] w-14 shrink-0 overflow-hidden bg-[#efefef]">
-                      <Image src={product.gallery[0].src} alt="" fill sizes="56px" className="object-cover" />
+                    <div className="relative h-[72px] w-14 shrink-0 overflow-hidden bg-white">
+                      <Image src={product.gallery[0].src} alt="" fill sizes="56px" className="object-contain object-center" />
                     </div>
                   ) : null}
                   <div className="min-w-0 flex-1">

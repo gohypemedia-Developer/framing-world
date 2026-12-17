@@ -11,6 +11,7 @@ type ViewedProduct = {
   slug: string
   title: string
   image: string
+  hoverImage?: string
   price: string
   line: string
 }
@@ -51,7 +52,13 @@ function subscribe(listener: () => void) {
  * Records the current product and shows the shopper's other recently viewed
  * products (stored only in their browser). Hidden until there's something to show.
  */
-export function RecentlyViewed({ current }: { current: ViewedProduct }) {
+export function RecentlyViewed({
+  current,
+  hoverBySlug,
+}: {
+  current: ViewedProduct
+  hoverBySlug?: Record<string, string>
+}) {
   const raw = useSyncExternalStore(subscribe, readRaw, () => "[]")
   const others = parse(raw).filter((item) => item.id !== current.id).slice(0, SHOWN)
 
@@ -73,18 +80,46 @@ export function RecentlyViewed({ current }: { current: ViewedProduct }) {
     <section className="w-full bg-white px-3 py-10 text-black sm:px-6 lg:px-8">
       <h2 className="type-title">Recently Viewed</h2>
       <ScrollRow className="mt-5 gap-2 pb-1" label="Recently viewed">
-        {others.map((item) => (
-          <Link key={item.id} href={`/products/${item.slug}`} className="group block w-[160px] shrink-0 snap-start sm:w-[200px]">
-            <div data-row-media className="relative aspect-[3/4] overflow-hidden bg-[#efefef]">
-              {item.image ? (
-                <Image src={item.image} alt={item.title} fill sizes="200px" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
-              ) : null}
-            </div>
-            {item.line ? <p className="mt-2.5 truncate text-[12px] uppercase leading-none text-ink-400">{item.line}</p> : null}
-            <p className="mt-1.5 truncate text-[13px] uppercase leading-none text-ink-800">{item.title}</p>
-            <p className="mt-1.5 text-caption font-medium text-ink-900">{item.price}</p>
-          </Link>
-        ))}
+        {others.map((item) => {
+          const resolvedHoverImage =
+            (item.hoverImage && item.hoverImage !== item.image ? item.hoverImage : undefined) ?? hoverBySlug?.[item.slug]
+          const hasHoverImage = Boolean(resolvedHoverImage && resolvedHoverImage !== item.image)
+          return (
+            <Link
+              key={item.id}
+              href={`/products/${item.slug}`}
+              className="group block w-[46vw] shrink-0 snap-start sm:w-[34vw] md:w-[26vw] lg:w-[calc((100%-5*0.5rem)/6)]"
+            >
+              <div data-row-media className="relative aspect-[3/4] overflow-hidden bg-white">
+                {item.image ? (
+                  <Image
+                    src={item.image}
+                    alt={item.title}
+                    fill
+                    sizes="(max-width: 640px) 48vw, (max-width: 1024px) 28vw, 18vw"
+                    className={
+                      hasHoverImage
+                        ? "object-contain object-center transition-opacity duration-300 group-hover:opacity-0"
+                        : "object-contain object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                    }
+                  />
+                ) : null}
+                {hasHoverImage ? (
+                  <Image
+                    src={resolvedHoverImage!}
+                    alt={`${item.title} alternate view`}
+                    fill
+                    sizes="(max-width: 640px) 48vw, (max-width: 1024px) 28vw, 18vw"
+                    className="object-contain object-center opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                  />
+                ) : null}
+              </div>
+              {item.line ? <p className="mt-2.5 truncate text-[12px] uppercase leading-none text-ink-400">{item.line}</p> : null}
+              <p className="mt-1.5 truncate text-[13px] uppercase leading-none text-ink-800">{item.title}</p>
+              <p className="mt-1.5 text-caption font-medium text-ink-900">{item.price}</p>
+            </Link>
+          )
+        })}
       </ScrollRow>
     </section>
   )

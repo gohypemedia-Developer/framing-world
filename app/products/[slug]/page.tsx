@@ -7,7 +7,7 @@ import { ProductHighlightsSection } from "@/components/product/ProductHighlights
 import { RecentlyViewed } from "@/components/product/RecentlyViewed"
 import { ProductSummary } from "@/components/product/ProductSummary"
 import { YouMayAlsoLikeSection } from "@/components/product/YouMayAlsoLikeSection"
-import { getProductBySlug } from "@/lib/store/catalog"
+import { getProductBySlug, listPublishedProducts } from "@/lib/store/catalog"
 
 export const dynamic = "force-dynamic"
 
@@ -43,6 +43,13 @@ export default async function Page(props: PageProps) {
   if (!product) {
     notFound()
   }
+
+  const publishedProducts = product.isDraft ? [] : await listPublishedProducts()
+  const hoverBySlug = Object.fromEntries(
+    publishedProducts
+      .filter((p) => p.gallery && p.gallery.length > 1 && p.gallery[1] && p.gallery[1] !== p.gallery[0])
+      .map((p) => [p.slug, p.gallery![1]]),
+  )
 
   return (
     <main className="flex-1 bg-white text-black w-full min-w-0 overflow-x-clip">
@@ -81,9 +88,11 @@ export default async function Page(props: PageProps) {
             slug: product.slug,
             title: product.title,
             image: product.gallery[0]?.src ?? "",
+            hoverImage: product.gallery[1]?.src ?? "",
             price: product.price,
             line: product.editLabel,
           }}
+          hoverBySlug={hoverBySlug}
         />
       )}
     </main>

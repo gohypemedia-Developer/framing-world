@@ -2,7 +2,8 @@ import type { Metadata } from "next"
 import Link from "next/link"
 
 import { ContentImage } from "@/components/content/RichBlocks"
-import { formatArticleDate, listBlogArticles } from "@/lib/framingworld-content"
+import { contentToBlocks, formatArticleDate, listBlogArticles, type BlogArticle } from "@/lib/framingworld-content"
+import { listPublishedBlogsFromDb } from "@/lib/server/dal/blogs"
 import { cn } from "@/lib/utils"
 
 export const dynamic = "force-dynamic"
@@ -26,7 +27,27 @@ export default async function BlogIndexPage({
   searchParams: Promise<{ page?: string | string[] }>
 }) {
   const query = await searchParams
-  const articles = listBlogArticles()
+  const [dbPosts, staticArticles] = await Promise.all([
+    listPublishedBlogsFromDb(),
+    Promise.resolve(listBlogArticles()),
+  ])
+  const dbArticles: BlogArticle[] = dbPosts.map((post) => ({
+    slug: post.slug,
+    title: post.title,
+    sourceUrl: `/blogs/news/${post.slug}`,
+    publishedAt: post.publishedAt,
+    dateLabel: null,
+    author: post.author,
+    metaTitle: post.seoTitle || post.title,
+    metaDescription: post.seoDescription || post.shortDescription,
+    excerpt: post.shortDescription || post.content.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 180),
+    image: post.featuredImageUrl,
+    coverInBody: false,
+    blocks: contentToBlocks(post.content),
+    category: post.category,
+  }))
+  const dbSlugs = new Set(dbArticles.map((a) => a.slug))
+  const articles = [...dbArticles, ...staticArticles.filter((a) => !dbSlugs.has(a.slug))]
   const pageCount = Math.max(1, Math.ceil(articles.length / PAGE_SIZE))
   const requested = Number.parseInt(Array.isArray(query.page) ? query.page[0] : (query.page ?? "1"), 10)
   const page = Number.isFinite(requested) ? Math.min(Math.max(requested, 1), pageCount) : 1
@@ -59,7 +80,7 @@ export default async function BlogIndexPage({
                   ) : null}
                 </div>
                 <p className="mt-4 text-[12px] font-medium uppercase leading-[1.4] tracking-[0.12em] text-ink-600">
-                  {formatArticleDate(article)}
+                  {formatArticleDate(article)}{article.category ? ` · ${article.category}` : ""}
                 </p>
                 <h2 className="mt-2 font-heading text-[20px] leading-[1.3] text-black transition-colors group-hover:text-brand-cta sm:text-[22px]">
                   {article.title}

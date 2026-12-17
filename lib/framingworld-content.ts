@@ -49,6 +49,7 @@ export type BlogArticle = {
   /** The cover photo is repeated inside the article body. */
   coverInBody: boolean
   blocks: ContentBlock[]
+  category?: string
 }
 
 const pages = pagesJson as unknown as Record<string, InfoPage>
@@ -89,4 +90,61 @@ export function formatArticleDate(article: Pick<BlogArticle, "publishedAt" | "da
     if (!Number.isNaN(date.getTime())) return DATE_FORMAT.format(date)
   }
   return article.dateLabel ?? ""
+}
+
+/** Converts plain/markdown-lite blog content into ContentBlock[] for RichBlocks. */
+export function contentToBlocks(raw: string): ContentBlock[] {
+  const normalized = raw.replace(/\r\n/g, "\n").trim()
+  if (!normalized) return []
+
+  const chunks = normalized.split(/\n{2,}/)
+  const blocks: ContentBlock[] = []
+
+  for (const chunk of chunks) {
+    const lines = chunk.split("\n").map((line) => line.trim()).filter(Boolean)
+    if (lines.length === 0) continue
+
+    if (lines.length === 1 && /^#{1,3}\s+/.test(lines[0])) {
+      const match = lines[0].match(/^(#{1,3})\s+(.*)$/)
+      if (match) {
+        blocks.push({
+          type: "heading",
+          level: Math.min(3, Math.max(2, match[1].length)),
+          text: match[2].trim(),
+        })
+        continue
+      }
+    }
+
+    if (lines.every((line) => /^[-*•]\s+/.test(line))) {
+      blocks.push({
+        type: "list",
+        items: lines.map((line) => line.replace(/^[-*•]\s+/, "").trim()),
+      })
+      continue
+    }
+
+    if (lines.every((line) => /^\d+\.\s+/.test(line))) {
+      blocks.push({
+        type: "list",
+        items: lines.map((line) => line.replace(/^\d+\.\s+/, "").trim()),
+      })
+      continue
+    }
+
+    if (lines.every((line) => /^>\s+/.test(line))) {
+      blocks.push({
+        type: "paragraph",
+        text: lines.map((line) => line.replace(/^>\s+/, "").trim()).join(" "),
+      })
+      continue
+    }
+
+    blocks.push({
+      type: "paragraph",
+      text: lines.join(" "),
+    })
+  }
+
+  return blocks
 }
