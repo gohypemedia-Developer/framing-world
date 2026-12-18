@@ -13,7 +13,7 @@ import { SiteContentProvider } from "@/lib/site-content-context";
 import { getSiteContent } from "@/lib/store/site";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://framingworld.in"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || "https://www.framingworld.in"),
   title: "Framing World | Custom Photo Frames & Archival Printing",
   description:
     "Order custom photo frames online from Delhi's leading photo frame shop. Explore wall photo frames, acrylic photo prints & handmade frames. Easy online frame maker with fast delivery.",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     title: "Buy Custom Photo Frames Online | Framing World",
     description:
       "India's premium destination for custom framing, archival printing, and museum-grade preservation.",
-    url: "https://framingworld.in",
+    url: "https://www.framingworld.in",
     siteName: "Framing World",
     locale: "en_IN",
     type: "website",

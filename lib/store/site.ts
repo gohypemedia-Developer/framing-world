@@ -25,5 +25,5 @@ export async function getSiteContent(): Promise<SiteContent> {
 
 /** Public origin of the storefront, without a trailing slash. */
 export function getSiteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://framingworld.in").replace(/\/$/, "")
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://www.framingworld.in").replace(/\/$/, "")
 }
