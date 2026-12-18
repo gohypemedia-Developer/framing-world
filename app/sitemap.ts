@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next"
 
 import { listBlogArticles, listInfoPages } from "@/lib/framingworld-content"
-import { listSeoEntries, type SeoEntry } from "@/lib/server/dal/seo"
+import { listSeoEntries, type SeoBlogEntry, type SeoEntry } from "@/lib/server/dal/seo"
 import { listPublishedCollectionsWithImages, listPublishedProducts } from "@/lib/store/catalog"
 import { getSiteUrl } from "@/lib/store/site"
 
@@ -10,11 +10,50 @@ export const dynamic = "force-dynamic"
 /**
  * Every indexable URL. Pages blocked in robots.ts (checkout, cart, account,
  * /returns form…) and duplicates (/shop = /collections/shop) are left out.
- * Products and collections come from the database, so anything published in
- * the dashboard appears here automatically, with its real last-updated date.
+ * Products, collections and blogs come from the database, so anything
+ * published in the dashboard appears here automatically with its lastModified date.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl()
+
+  let products: Array<Pick<SeoEntry, "slug"> & { updatedAt?: Date }>
+  let collections: Array<Pick<SeoEntry, "slug"> & { updatedAt?: Date }>
+  let dbBlogs: SeoBlogEntry[] = []
+
+  try {
+    ;({ products, collections, blogs: dbBlogs } = await listSeoEntries())
+  } catch (error) {
+    // Database unreachable: fall back to the bundled catalogue (no dates).
+    console.error("[sitemap] using catalogue fallback:", error)
+    ;[products, collections] = await Promise.all([
+      listPublishedProducts(),
+      listPublishedCollectionsWithImages(),
+    ])
+  }
+
+  const staticBlogs = listBlogArticles()
+  const dbBlogSlugs = new Set(dbBlogs.map((b) => b.slug))
+  const allBlogEntries: MetadataRoute.Sitemap = [
+    ...dbBlogs.map((blog) => ({
+      url: `${siteUrl}/blogs/news/${blog.slug}`,
+      lastModified: blog.updatedAt || blog.publishedAt || undefined,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+    ...staticBlogs
+      .filter((article) => !dbBlogSlugs.has(article.slug))
+      .map((article) => ({
+        url: `${siteUrl}/blogs/news/${article.slug}`,
+        ...(article.publishedAt ? { lastModified: new Date(`${article.publishedAt}T00:00:00Z`) } : {}),
+        changeFrequency: "yearly" as const,
+        priority: 0.5,
+      })),
+  ]
+
+  const latestBlogDate =
+    dbBlogs[0]?.updatedAt ??
+    dbBlogs[0]?.publishedAt ??
+    (staticBlogs[0]?.publishedAt ? new Date(`${staticBlogs[0].publishedAt}T00:00:00Z`) : undefined)
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: siteUrl, changeFrequency: "daily", priority: 1 },
@@ -33,32 +72,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         changeFrequency: "monthly" as const,
         priority: 0.6,
       })),
-    { url: `${siteUrl}/blogs/news`, changeFrequency: "weekly", priority: 0.6 },
-    ...listBlogArticles().map((article) => ({
-      url: `${siteUrl}/blogs/news/${article.slug}`,
-      ...(article.publishedAt ? { lastModified: new Date(`${article.publishedAt}T00:00:00Z`) } : {}),
-      changeFrequency: "yearly" as const,
-      priority: 0.5,
-    })),
+    {
+      url: `${siteUrl}/blogs/news`,
+      ...(latestBlogDate ? { lastModified: latestBlogDate } : {}),
+      changeFrequency: "weekly",
+      priority: 0.6,
+    },
+    ...allBlogEntries,
     { url: `${siteUrl}/returns-policy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${siteUrl}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${siteUrl}/terms`, changeFrequency: "yearly", priority: 0.2 },
   ]
 
-  let products: Array<Pick<SeoEntry, "slug"> & { updatedAt?: Date }>
-  let collections: Array<Pick<SeoEntry, "slug"> & { updatedAt?: Date }>
-  try {
-    ;({ products, collections } = await listSeoEntries())
-  } catch (error) {
-    // Database unreachable: fall back to the bundled catalogue (no dates).
-    console.error("[sitemap] using catalogue fallback:", error)
-    ;[products, collections] = await Promise.all([listPublishedProducts(), listPublishedCollectionsWithImages()])
-  }
-
   // These have their own hand-built pages, listed above.
   const handBuilt = new Set(["shop", "custom-mount-board", "custom-stretcher"])
 
-  return [
+  const combined: MetadataRoute.Sitemap = [
     ...staticPages,
     ...collections
       .filter((collection) => !handBuilt.has(collection.slug))
@@ -77,4 +106,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.7,
       })),
   ]
+
+  // Deduplicate by canonical URL while preserving first-seen order.
+  const seen = new Set<string>()
+  return combined.filter((entry) => {
+    if (seen.has(entry.url)) return false
+    seen.add(entry.url)
+    return true
+  })
 }

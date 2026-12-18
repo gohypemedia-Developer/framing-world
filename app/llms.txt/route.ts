@@ -1,5 +1,5 @@
 import { listBlogArticles } from "@/lib/framingworld-content"
-import { listSeoEntries } from "@/lib/server/dal/seo"
+import { listSeoEntries, type SeoBlogEntry } from "@/lib/server/dal/seo"
 import { listPublishedCollectionsWithImages } from "@/lib/store/catalog"
 import { getSiteUrl } from "@/lib/store/site"
 
@@ -7,67 +7,90 @@ export const dynamic = "force-dynamic"
 
 /**
  * /llms.txt: a plain-text guide to the site for AI answer engines
- * (https://llmstxt.org). Collections come from the database, so new ones
- * appear here automatically.
+ * (https://llmstxt.org). Collections and published blogs come from the
+ * database, so new ones appear here automatically.
  */
 export async function GET() {
   const site = getSiteUrl()
 
   let collections: Array<{ slug: string; title: string }>
+  let dbBlogs: SeoBlogEntry[] = []
   try {
-    collections = (await listSeoEntries()).collections
+    const seo = await listSeoEntries()
+    collections = seo.collections
+    dbBlogs = seo.blogs
   } catch {
     collections = await listPublishedCollectionsWithImages()
   }
 
-  const guides = listBlogArticles().slice(0, 8)
+  const staticGuides = listBlogArticles()
+  const dbSlugs = new Set(dbBlogs.map((b) => b.slug))
+  const guides = [
+    ...dbBlogs.map((b) => ({ slug: b.slug, title: b.title })),
+    ...staticGuides
+      .filter((a) => !dbSlugs.has(a.slug))
+      .map((a) => ({ slug: a.slug, title: a.title })),
+  ].slice(0, 8)
+
   const link = (path: string, label: string, note?: string) =>
     `- [${label}](${site}${path})${note ? `: ${note}` : ""}`
 
   const body = [
     "# Framing World",
     "",
-    "> Framing World is a custom framing and printing studio in New Delhi, India, founded in 2005 by Kuldeep Sharma. It offers custom photo and art framing, archival and fine art printing, Diasec and face mounting, mount cutting, frame mouldings and ready to hang wall art, with online ordering and delivery across India.",
+    "> Framing World is a custom framing and fine art printing studio in New Delhi, India. It sells custom photo frames, imported wooden frames, wall gallery sets, fine art prints, UV prints and frame mouldings online, and offers archival printing, Diasec and face mounting, gold leaf, mount cutting and canvas stretching from its Delhi studio.",
     "",
-    "Contact: D-96, Okhla Industrial Area Phase 1, New Delhi 110020, India. Phone +91 9818040566. WhatsApp +91 9810828566. Email framingworld@gmail.com. Open Monday to Saturday, 10am to 7pm.",
-    "",
-    "## Services",
-    "",
-    link("/services", "All services"),
-    link("/pages/printing-services", "Printing services", "photo and fine art printing"),
-    link("/pages/archivalprinting", "Archival printing", "museum grade archival prints"),
-    link("/pages/diasec-mounting", "Diasec and face mounting", "acrylic face mounted prints"),
-    link("/pages/mountcuttingservice", "Mount cutting", "custom mountboard cutting for artwork"),
-    link("/products/custom-mount-board", "Custom mount board", "made-to-measure mount boards, priced online"),
-    link("/products/custom-stretcher", "Custom canvas stretcher", "stretchers built to size"),
-    link("/papers", "Printing papers", "archival and non-archival paper finishes"),
-    link("/quote", "Request a quote", "custom framing, mouldings and trade enquiries"),
-    link("/pages/gallery", "Gallery", "examples of framing work"),
+    "- Business name: Framing World",
+    "- Address: D-96, Okhla Industrial Area Phase 1, New Delhi 110020, India",
+    "- Phone: +91 9818040566",
+    "- WhatsApp: +91 9810828566",
+    "- Email: framingworld@gmail.com",
+    "- Hours: Monday to Saturday, 10am to 7pm",
+    "- Founder: Mr. Kuldeep Sharma",
     "",
     "## Shop",
     "",
-    link("/collections/shop", "All products"),
+    link("/collections/shop", "All products", "Every frame, print and moulding, with made to measure sizing"),
     ...collections
       .filter((collection) => collection.slug !== "shop")
       .map((collection) => link(`/collections/${collection.slug}`, collection.title)),
     "",
+    "## Services",
+    "",
+    link("/services", "All services", "Overview of framing and printing services in Delhi"),
+    link("/pages/printing-services", "Printing services", "Photo and art printing"),
+    link("/pages/archivalprinting", "Archival printing", "Museum grade archival and giclee printing"),
+    link("/pages/diasec-mounting", "Diasec and face mounting", "Acrylic face mounting for photographs and art"),
+    link("/pages/premium-gold-printing", "Premium gold leaf", "Gold leaf finishing"),
+    link("/pages/mountcuttingservice", "Mount cutting", "Custom mount board cutting"),
+    link("/products/custom-mount-board", "Custom mount board", "Order a mount board to size"),
+    link("/products/custom-stretcher", "Custom stretcher", "Order a canvas stretcher to size"),
+    link("/products/canvas-printing", "Canvas printing", "Canvas prints in custom sizes"),
+    link("/quote", "Request a quote", "Bulk and custom orders"),
+    "",
     "## Help",
     "",
-    link("/pages/about-us", "About Framing World"),
-    link("/pages/faqs", "FAQs", "ordering, shipping, returns and photo uploads"),
-    link("/returns-policy", "Shipping and returns"),
-    link("/size-guide", "Size guide"),
-    link("/contact", "Contact"),
+    link("/pages/about-us", "About us", "Company background"),
+    link("/contact", "Contact", "Address, phone, WhatsApp and email"),
+    link("/pages/faqs", "FAQs", "Common questions on orders and framing"),
+    link("/size-guide", "Size guide", "How to choose frame and print sizes"),
+    link("/papers", "Printing papers", "Paper options for prints"),
+    link("/returns-policy", "Returns policy", "Returns and exchanges"),
+    link("/pages/gallery", "Gallery", "Photos of completed work"),
     "",
     "## Guides",
     "",
-    link("/blogs/news", "Blog", "framing, printing and wall decor guides"),
+    link("/blogs/news", "Blog", "Articles on framing, printing and wall decor"),
     ...guides.map((article) => link(`/blogs/news/${article.slug}`, article.title)),
     "",
     "## Optional",
     "",
     link("/privacy", "Privacy policy"),
     link("/terms", "Terms and conditions"),
+    "",
+    "## Full URL list",
+    "",
+    link("/sitemap.xml", "XML sitemap"),
     "",
   ].join("\n")
 
