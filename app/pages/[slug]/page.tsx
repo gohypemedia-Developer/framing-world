@@ -19,6 +19,7 @@ import {
 import { ContentImage, InlineText, RichBlocks } from "@/components/content/RichBlocks"
 import { DiasecMountingView } from "@/components/content/DiasecMountingView"
 import { GalleryShowcase } from "@/components/content/GalleryShowcase"
+import { MountCuttingStudio } from "@/components/content/MountCuttingStudio"
 import { faqGroups, getInfoPage, type ContentBlock, type InfoPage } from "@/lib/framingworld-content"
 import { cn } from "@/lib/utils"
 import { StudioServices } from "@/components/home/StudioServices"
@@ -666,58 +667,7 @@ export default async function InfoPageRoute({
           </div>
         </header>
 
-        <section className="relative z-20 bg-white px-4 py-14 text-black sm:px-8 sm:py-16 lg:px-12 lg:py-20 min-[1920px]:px-16 min-[2400px]:px-24 min-[2400px]:py-28">
-          <div className="mx-auto w-full max-w-[1060px] space-y-6 min-[1920px]:max-w-[1360px] min-[2400px]:max-w-[1760px] min-[2400px]:space-y-8">
-            <h2 className="font-heading text-[24px] leading-[1.25] text-ink-900 sm:text-[30px] min-[1920px]:text-[36px] min-[2400px]:text-[48px]">
-              Precision Mount Cutting Service – Best Framing in Delhi
-            </h2>
-            <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
-              At Framing World, we specialize in custom mount cutting to enhance the look and protection of your artwork. Whether you need a mount for photo framing, painting framing, or custom framing in Delhi, we provide high-precision cutting with a variety of mount options, including:
-            </p>
-            <ul className="list-disc space-y-2.5 pl-5 text-[15px] leading-[1.7] text-ink-600 marker:text-brand-cta sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:space-y-3.5 min-[2400px]:text-[24px]">
-              <li>Chinese Mount – Traditional and decorative</li>
-              <li>Acid-Free Mount – Prevents yellowing and deterioration</li>
-              <li>Conservation Mount – Long-term preservation for valuable artwork</li>
-              <li>Museum Mount – Archival-grade for museum-quality framing</li>
-            </ul>
-            <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[18px] min-[2400px]:text-[20px]">
-              Every mount board is cut on our computerized Valiani mat cutter for crisp 45° bevel edges, clean corners, and exact window alignments—ensuring your artwork sits securely without touching the glass.
-            </p>
-          </div>
-        </section>
-
-        <section className="relative z-10 w-full bg-white px-4 sm:px-8 lg:px-14">
-          <div className="relative h-[75vh] w-full overflow-hidden sm:h-[85vh] lg:h-screen">
-            <Image
-              src="/images/pages/mountcuttingservice/custom-mount-shapes.jpg"
-              alt="Precision Mount Cutting Service – Best Framing in Delhi"
-              fill
-              quality={95}
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          </div>
-        </section>
-
-        <section className="relative z-30 bg-white px-4 py-14 text-black sm:px-8 sm:py-16 lg:px-12 lg:py-20 min-[1920px]:px-16 min-[2400px]:px-24 min-[2400px]:py-28">
-          <div className="mx-auto w-full max-w-[1060px] space-y-6 min-[1920px]:max-w-[1360px] min-[2400px]:max-w-[1760px] min-[2400px]:space-y-8">
-            <h2 className="font-heading text-[24px] leading-[1.25] text-ink-900 sm:text-[30px] min-[1920px]:text-[36px] min-[2400px]:text-[48px]">
-              Custom Mount Cutting in Any Shape
-            </h2>
-            <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
-              We can cut mounts in any shape, including round, square, rectangular, oval, and round-edged designs, ensuring a perfect fit for your artwork. Our advanced cutting technology allows us to work with mounts up to 40&quot; x 60&quot; in size.
-            </p>
-            <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
-              We also create multi-window collage mounts, double-layer accent mats, and custom exhibition layouts for galleries, photographers, and interior designers with fast turnaround.
-            </p>
-            <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
-              At Framing World, you have the flexibility to buy high-quality mounts from us or bring your own, and we’ll cut it for you at very affordable prices.
-            </p>
-            <p className="text-[15px] leading-[1.75] text-ink-600 sm:text-[16px] min-[1920px]:text-[19px] min-[2400px]:text-[24px] min-[2400px]:leading-[1.8]">
-              Looking for the best framing company in Delhi? Visit Framing World today for expert custom framing and mount cutting services!
-            </p>
-          </div>
-        </section>
+        <MountCuttingStudio />
 
         <StudioServices
           services={STUDIO_SERVICES.filter(
@@ -725,20 +675,6 @@ export default async function InfoPageRoute({
           ).slice(0, 4)}
           variant="editorial"
         />
-
-        <section className="relative z-10 border-t border-black/10 bg-white text-black">
-          <div className="flex w-full flex-col items-start justify-between gap-6 px-3 py-14 sm:px-6 lg:flex-row lg:items-center lg:px-8 lg:py-20">
-            <div data-reveal="up">
-              <h2 className="font-heading text-[24px] leading-tight sm:text-[30px]">
-                Ready to start your project?
-              </h2>
-              <p className="mt-2 max-w-xl text-[15px] text-ink-600">
-                Send us your artwork details for a quote, or message the studio on WhatsApp – we usually reply the same day.
-              </p>
-            </div>
-            <CtaButtons title={page.title} dark={false} />
-          </div>
-        </section>
       </main>
     )
   }
