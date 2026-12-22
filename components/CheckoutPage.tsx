@@ -10,7 +10,6 @@ import {
   CreditCard,
   QrCode,
   Building2,
-  Truck,
   Lock,
   CheckCircle2,
 } from "lucide-react"
@@ -250,7 +249,7 @@ function CheckoutSteps({ step, onDetails }: { step: "details" | "payment"; onDet
   )
 }
 
-type PaymentChoice = "online" | "cod"
+type PaymentChoice = "online"
 
 function PaymentSection({
   method,
@@ -312,27 +311,11 @@ function PaymentSection({
                 <Building2 className="size-4 text-black/60" />
               </span>
             </label>
-          ) : null}
-          <label className={`flex cursor-pointer items-center justify-between gap-4 p-4 ${method === "cod" ? "bg-black/[0.03]" : ""}`}>
-            <span className="flex items-center gap-3.5">
-              <input
-                type="radio"
-                name="payment-method"
-                checked={method === "cod"}
-                onChange={() => setMethod("cod")}
-                className="size-4 accent-black"
-              />
-              <span>
-                <span className="block text-[13px] font-normal uppercase tracking-[0.04em] text-black">
-                  Cash on Delivery
-                </span>
-                <span className="block text-[11px] text-black/50">
-                  Pay in cash or UPI when your order arrives. We will call to confirm before dispatch.
-                </span>
-              </span>
-            </span>
-            <Truck className="size-4 text-black/60" />
-          </label>
+          ) : (
+            <div className="p-4 text-[12px] text-black/60">
+              Online payment is currently unavailable. Please contact the studio for assistance.
+            </div>
+          )}
         </div>
       )}
 
@@ -666,7 +649,7 @@ export function CheckoutPage({ onlinePaymentEnabled }: { onlinePaymentEnabled: b
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [orderComplete, setOrderComplete] = useState(false)
   const [orderId, setOrderId] = useState("")
-  const [paymentChoice, setPaymentChoice] = useState<PaymentChoice>(onlinePaymentEnabled ? "online" : "cod")
+  const [paymentChoice, setPaymentChoice] = useState<PaymentChoice>("online")
   const [paidMethod, setPaidMethod] = useState<"online" | "cod" | "free">("online")
   const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null)
   const [isApplyingPromo, setIsApplyingPromo] = useState(false)
@@ -853,27 +836,9 @@ export function CheckoutPage({ onlinePaymentEnabled }: { onlinePaymentEnabled: b
       }
     }
 
-    // Cash on Delivery: the order is saved as pending and confirmed by the shop.
-    if (paymentChoice === "cod" || !onlinePaymentEnabled) {
-      try {
-        const orderRes = await placeOrderAction({ ...basePayload, paymentMethod: "cod" })
-        if (!orderRes.success) {
-          setIsSubmitting(false)
-          toast.error(orderRes.message)
-          return
-        }
-        setOrderId(orderRes.reference)
-        setPaidMethod("cod")
-        setIsSubmitting(false)
-        setOrderComplete(true)
-        clearCart()
-        window.scrollTo({ top: 0 })
-        toast.success("Order placed successfully!")
-      } catch (err) {
-        console.error("COD order failed:", err)
-        setIsSubmitting(false)
-        toast.error("We couldn’t place your order right now. Please try again.")
-      }
+    if (!onlinePaymentEnabled) {
+      setIsSubmitting(false)
+      toast.error("Online payment is currently unavailable. Please contact the studio.")
       return
     }
 
@@ -1312,7 +1277,7 @@ export function CheckoutPage({ onlinePaymentEnabled }: { onlinePaymentEnabled: b
 
                 <button
                   type="button"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || (finalTotal > 0 && !onlinePaymentEnabled)}
                   onClick={handlePlaceOrder}
                   className="flex h-13 w-full items-center justify-center gap-2 bg-black text-[14px] font-normal uppercase tracking-[0.04em] text-white transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
@@ -1323,8 +1288,6 @@ export function CheckoutPage({ onlinePaymentEnabled }: { onlinePaymentEnabled: b
                     </>
                   ) : finalTotal === 0 ? (
                     "Complete Order (Free)"
-                  ) : paymentChoice === "cod" || !onlinePaymentEnabled ? (
-                    `Place Order · ${formatPrice(finalTotal)}`
                   ) : (
                     `Pay ${formatPrice(finalTotal)}`
                   )}
