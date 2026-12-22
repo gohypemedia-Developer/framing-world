@@ -8,6 +8,7 @@ import { RecentlyViewed } from "@/components/product/RecentlyViewed"
 import { ProductSummary } from "@/components/product/ProductSummary"
 import { YouMayAlsoLikeSection } from "@/components/product/YouMayAlsoLikeSection"
 import { getProductBySlug, listPublishedProducts } from "@/lib/store/catalog"
+import { buildSeoMetadata, PRODUCT_SEO } from "@/lib/seo/excel-seo"
 
 export const dynamic = "force-dynamic"
 
@@ -21,12 +22,22 @@ async function loadProduct({ params }: PageProps) {
 }
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
-  const product = await loadProduct(props)
+  const { slug } = await props.params
+  const product = await getProductBySlug(slug)
 
   if (!product) {
     return {
       title: "Product Not Found",
     }
+  }
+
+  const excelSeo = !product.isDraft ? PRODUCT_SEO[slug] : undefined
+  if (excelSeo) {
+    return buildSeoMetadata(`/products/${slug}`, excelSeo, {
+      openGraph: product.gallery?.[0]?.src
+        ? { images: [{ url: product.gallery[0].src }] }
+        : undefined,
+    })
   }
 
   return {

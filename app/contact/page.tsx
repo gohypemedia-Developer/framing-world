@@ -2,12 +2,10 @@ import { Mail, MessageCircle, Phone } from "lucide-react"
 
 import { submitContactAction } from "@/app/actions/contact"
 import { ContactSubjectSelect } from "@/components/storefront/contact-subject-select"
+import { buildSeoMetadata, STATIC_PAGE_SEO } from "@/lib/seo/excel-seo"
 import { getSiteContent } from "@/lib/store/site"
 
-export const metadata = {
-  title: "Contact Us | Framing World",
-  description: "Get in touch with Framing World for custom framing, printing, bulk orders and general enquiries. D-96, Okhla Industrial Area Phase 1, New Delhi.",
-}
+export const metadata = buildSeoMetadata("/contact", STATIC_PAGE_SEO["/contact"])
 
 export const dynamic = "force-dynamic"
 

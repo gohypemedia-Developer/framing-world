@@ -4,16 +4,12 @@ import Link from "next/link"
 import { ContentImage } from "@/components/content/RichBlocks"
 import { contentToBlocks, formatArticleDate, listBlogArticles, type BlogArticle } from "@/lib/framingworld-content"
 import { listPublishedBlogsFromDb } from "@/lib/server/dal/blogs"
+import { buildSeoMetadata, STATIC_PAGE_SEO } from "@/lib/seo/excel-seo"
 import { cn } from "@/lib/utils"
 
 export const dynamic = "force-dynamic"
 
-export const metadata: Metadata = {
-  title: "Blog | Framing World",
-  description:
-    "Framing ideas, gallery wall guides and printing know-how from Framing World, India's custom framing and archival printing studio.",
-  alternates: { canonical: "/blogs/news" },
-}
+export const metadata: Metadata = buildSeoMetadata("/blogs/news", STATIC_PAGE_SEO["/blogs/news"])
 
 const PAGE_SIZE = 12
 

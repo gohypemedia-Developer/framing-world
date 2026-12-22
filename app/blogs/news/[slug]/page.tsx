@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import { ContentImage, RichBlocks } from "@/components/content/RichBlocks"
 import { contentToBlocks, formatArticleDate, getBlogArticle, listBlogArticles, type BlogArticle } from "@/lib/framingworld-content"
 import { getPublishedBlogBySlugFromDb, listPublishedBlogsFromDb, type PublicBlogPost } from "@/lib/server/dal/blogs"
+import { ARTICLE_SEO, buildSeoMetadata } from "@/lib/seo/excel-seo"
 
 function isHtmlContent(value: string) {
   return /<(?:p|h[1-6]|ul|ol|li|blockquote|strong|em|b|i|code|br|div)\b/i.test(value)
@@ -47,6 +48,19 @@ export async function generateMetadata({
   const dbPost = await getPublishedBlogBySlugFromDb(slug)
   const article = dbPost ? toBlogArticle(dbPost) : getBlogArticle(slug)
   if (!article) return { title: "Article Not Found | Framing World" }
+
+  const excelSeo = ARTICLE_SEO[article.slug]
+  if (excelSeo) {
+    return buildSeoMetadata(`/blogs/news/${article.slug}`, excelSeo, {
+      openGraph: {
+        type: "article",
+        title: excelSeo.title,
+        description: excelSeo.description,
+        publishedTime: article.publishedAt ?? undefined,
+        images: article.image ? [{ url: article.image }] : undefined,
+      },
+    })
+  }
 
   return {
     title: `${article.metaTitle || article.title} | Framing World`,

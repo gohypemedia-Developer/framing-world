@@ -23,6 +23,7 @@ import { MountCuttingStudio } from "@/components/content/MountCuttingStudio"
 import { faqGroups, getInfoPage, type ContentBlock, type InfoPage } from "@/lib/framingworld-content"
 import { cn } from "@/lib/utils"
 import { StudioServices } from "@/components/home/StudioServices"
+import { buildSeoMetadata, CONTENT_PAGE_SEO } from "@/lib/seo/excel-seo"
 import { STUDIO_SERVICES } from "@/lib/services"
 
 export const dynamic = "force-dynamic"
@@ -45,6 +46,13 @@ export async function generateMetadata({
   const { slug } = await params
   const page = getInfoPage(slug)
   if (!page) return { title: "Page Not Found | Framing World" }
+
+  const excelSeo = CONTENT_PAGE_SEO[page.slug]
+  if (excelSeo) {
+    return buildSeoMetadata(`/pages/${page.slug}`, excelSeo, {
+      openGraph: page.image ? { images: [{ url: page.image }] } : undefined,
+    })
+  }
 
   return {
     title: `${page.metaTitle || page.title} | Framing World`,

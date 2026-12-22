@@ -17,13 +17,11 @@ import { listPublishedProducts } from "@/lib/store/catalog"
 import { getHomeBanners } from "@/lib/store/banners"
 import { filterSharedCardImages } from "@/lib/server/filter-shared-card-images"
 
+import { buildSeoMetadata, STATIC_PAGE_SEO } from "@/lib/seo/excel-seo"
+
 export const dynamic = "force-dynamic"
 
-export const metadata: Metadata = {
-  title: "Buy Custom Photo Frames Online | Photo Frame Shop | Framing World",
-  description:
-    "Order custom photo frames online from Delhi's leading photo frame shop. Explore wall photo frames, acrylic photo prints & handmade frames. Easy online frame maker with fast delivery.",
-}
+export const metadata: Metadata = buildSeoMetadata("/", STATIC_PAGE_SEO["/"])
 
 const getCachedHomeData = unstable_cache(
   async () => {

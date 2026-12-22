@@ -14,6 +14,7 @@ import {
   listPublishedCollectionsWithImages,
 } from "@/lib/store/catalog"
 import { listPublishedProducts } from "@/lib/store/catalog"
+import { buildSeoMetadata, COLLECTION_SEO } from "@/lib/seo/excel-seo"
 
 export const dynamic = "force-dynamic"
 
@@ -23,6 +24,11 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
+  const excelSeo = COLLECTION_SEO[slug]
+  if (excelSeo) {
+    return buildSeoMetadata(`/collections/${slug}`, excelSeo)
+  }
+
   const collection = await getPublishedCollectionBySlug(slug)
 
   if (!collection) {

@@ -13,6 +13,7 @@ import { LoginPanel } from "@/components/auth/LoginPanel"
 export const metadata: Metadata = {
   title: "Login | Framing World",
   description: "Sign in to your Framing World account to manage orders, track deliveries, and access your profile.",
+  robots: { index: false, follow: false },
 }
 
 export default async function LoginPage() {
