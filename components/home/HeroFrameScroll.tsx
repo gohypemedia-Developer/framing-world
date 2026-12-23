@@ -8,12 +8,12 @@ import type { HomeHeroBanner } from "@/lib/store/banners"
 
 const FRAME_COUNT = 288
 const frameSrc = (i: number) =>
-  `/video_frames_part_1_of_4/frame_${String(i + 1).padStart(6, "0")}.png`
+  `/video_frames_part_1_of_4/frame_${String(i + 1).padStart(6, "0")}.webp`
 
 /** Frames that must be loaded before the intro opens onto the hero. */
-const READY_FRAMES = 60
+const READY_FRAMES = 12
 /** Never hold the intro longer than this on a slow connection. */
-const READY_TIMEOUT_MS = 8000
+const READY_TIMEOUT_MS = 3000
 
 /**
  * Scroll-driven hero: a 250vh section whose sticky canvas plays the 288-frame
@@ -231,6 +231,15 @@ export function HeroFrameScroll({ banner }: { banner?: HomeHeroBanner }) {
       <h1 className="sr-only">{title}</h1>
 
       <div className="sticky top-0 h-[100svh] min-h-[580px] w-full overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={frameSrc(0)}
+          alt=""
+          aria-hidden
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
         <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-true-black/45 via-true-black/5 to-true-black/60" />
 
