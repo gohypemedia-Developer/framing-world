@@ -1,9 +1,9 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect, useCallback } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Heart } from "lucide-react"
+import { ChevronLeft, ChevronRight, Heart } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { CartIcon } from "@/components/icons/CartIcon"
@@ -574,7 +574,7 @@ export function ProductCardView({
   )
 }
 
-/** Reusable 4-column product grid section for homepage showcases (e.g. Best Sellers, New Arrivals). */
+/** Reusable single-row product slider section for homepage showcases (e.g. Best Sellers, New Arrivals). */
 export function ProductGridSection({
   id = "bestsellers",
   title = "Best Sellers",
@@ -588,6 +588,40 @@ export function ProductGridSection({
   viewAllHref?: string
   viewAllLabel?: string
 }) {
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [canScrollPrev, setCanScrollPrev] = useState(false)
+  const [canScrollNext, setCanScrollNext] = useState(false)
+
+  const updateScrollButtons = useCallback(() => {
+    const track = trackRef.current
+    if (!track) return
+    const { scrollLeft, scrollWidth, clientWidth } = track
+    setCanScrollPrev(scrollLeft > 2)
+    setCanScrollNext(scrollLeft + clientWidth < scrollWidth - 2)
+  }, [])
+
+  useEffect(() => {
+    updateScrollButtons()
+    const track = trackRef.current
+    if (!track) return
+
+    track.addEventListener("scroll", updateScrollButtons, { passive: true })
+    window.addEventListener("resize", updateScrollButtons)
+    return () => {
+      track.removeEventListener("scroll", updateScrollButtons)
+      window.removeEventListener("resize", updateScrollButtons)
+    }
+  }, [products.length, updateScrollButtons])
+
+  const slideBy = (direction: -1 | 1) => {
+    const track = trackRef.current
+    if (!track) return
+    track.scrollBy({
+      left: direction * track.clientWidth,
+      behavior: "smooth",
+    })
+  }
+
   if (products.length === 0) return null
 
   return (
@@ -595,13 +629,46 @@ export function ProductGridSection({
       id={id}
       className="w-full scroll-mt-[var(--main-navbar-height)] bg-white px-3 sm:px-6 lg:px-8 py-10 md:py-16 text-black"
     >
-      <h2 data-reveal="up" className="type-title">
-        {title}
-      </h2>
+      <div className="flex items-center justify-between gap-4">
+        <h2 data-reveal="up" className="type-title">
+          {title}
+        </h2>
 
-      <div className="reveal-stagger mt-6 sm:mt-8 grid grid-cols-2 gap-0.5 sm:gap-1 md:grid-cols-2 lg:grid-cols-4 items-start">
+        {(canScrollPrev || canScrollNext) && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => slideBy(-1)}
+              disabled={!canScrollPrev}
+              aria-label={`Previous ${title}`}
+              className="flex size-9 cursor-pointer items-center justify-center border border-neutral-300 bg-white text-black transition-colors hover:border-black disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              <ChevronLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => slideBy(1)}
+              disabled={!canScrollNext}
+              aria-label={`Next ${title}`}
+              className="flex size-9 cursor-pointer items-center justify-center border border-neutral-300 bg-white text-black transition-colors hover:border-black disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              <ChevronRight className="size-4" strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div
+        ref={trackRef}
+        className="reveal-stagger mt-6 sm:mt-8 flex items-start gap-0.5 sm:gap-1 overflow-x-auto scroll-smooth snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {products.map((product) => (
-          <ProductCardView key={product.id} product={product} />
+          <div
+            key={product.id}
+            className="shrink-0 snap-start w-[calc((100%-2px)/2)] sm:w-[calc((100%-4px)/2)] lg:w-[calc((100%-12px)/4)]"
+          >
+            <ProductCardView product={product} />
+          </div>
         ))}
       </div>
 
