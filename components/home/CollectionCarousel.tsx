@@ -1,5 +1,6 @@
 "use client"
 
+import { ArrowUpRight } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -75,16 +76,29 @@ function TileCard({ tile, hidden }: { tile: CategoryTile; hidden: boolean }) {
         // about twice the tile's height wide; ask for that, not the tile width.
         sizes="(max-width: 639px) 100vw, 1200px"
         quality={90}
-        className={cn("pointer-events-none object-cover object-center", focus.className)}
+        className={cn(
+          "pointer-events-none object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]",
+          focus.className
+        )}
         style={focus.style}
       />
-      {/* Keeps the label readable on light photos. */}
-      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-true-black/55 to-transparent" />
-      <span className="pointer-events-none absolute bottom-5 left-5 z-10 font-heading text-[20px] font-normal uppercase leading-none tracking-normal text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)] sm:bottom-6 sm:left-6 lg:text-[28px]">
-        <span className="border-b border-transparent pb-0.5 transition-colors duration-200 group-hover:border-current">
-          {tile.label}
+      {/* Keeps the category label crisp on any photo. */}
+      <span className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-true-black/65 via-true-black/20 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-5 bottom-5 z-10 flex items-end justify-between gap-3 text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.6)] sm:inset-x-6 sm:bottom-6">
+        <div className="min-w-0">
+          <span className="mb-1.5 block text-[10px] font-normal uppercase tracking-[0.14em] text-white/80 sm:text-[11px]">
+            Shop category
+          </span>
+          <span className="block font-heading text-[20px] font-normal uppercase leading-[1.2] tracking-normal lg:text-[28px]">
+            <span className="underline decoration-transparent decoration-1 underline-offset-[5px] transition-[text-decoration-color] duration-200 group-hover:decoration-current">
+              {tile.label}
+            </span>
+          </span>
+        </div>
+        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-white/40 bg-black/20 backdrop-blur-[2px] transition-colors duration-300 group-hover:border-white group-hover:bg-white group-hover:text-black sm:size-9">
+          <ArrowUpRight aria-hidden="true" className="size-4" />
         </span>
-      </span>
+      </div>
     </Link>
   )
 }
@@ -115,7 +129,7 @@ export function CollectionCarousel({
   } = useContinuousDraggableCarousel({ slideCount: tiles.length })
 
   return (
-    <section id="collections" className="w-full scroll-mt-[var(--main-navbar-height)] bg-white py-10 md:py-16 text-black">
+    <section id="collections" className="w-full scroll-mt-[var(--main-navbar-height)] bg-white py-10 text-black md:py-16">
       <div className="mb-6 flex items-baseline justify-between px-3 sm:mb-8 sm:px-6 lg:px-8">
         <h2 data-reveal="up" className="type-title">
           {title}
@@ -139,8 +153,8 @@ export function CollectionCarousel({
         onPointerCancel={onPointerCancel}
         onClickCapture={onClickCapture}
       >
-        {/* Tiles butt together (the shared track CSS adds a 1rem gap). */}
-        <div ref={trackRef} className="continuous-carousel-track" style={{ gap: 0 }}>
+        {/* Clean gap separates each card so it reads as shoppable categories while keeping the continuous motion. */}
+        <div ref={trackRef} className="continuous-carousel-track" style={{ gap: "12px" }}>
           {looping.map((tile, index) => (
             <div key={`${tile.id}-${index}`} aria-hidden={index >= tiles.length}>
               <TileCard tile={tile} hidden={index >= tiles.length} />

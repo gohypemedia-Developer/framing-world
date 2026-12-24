@@ -359,9 +359,21 @@ export function Navbar({
     { key: "men", label: "Services", href: "/services", hasMenu: true },
     { key: "bestsellers", label: "Mouldings", href: navigation.bestsellersHref || "/collections/molding", hasMenu: false },
   ]
+  // Exclude Shop All (covered by the Shop nav link) and Custom Mount Board (already under Services/on-page)
+  // even if a saved site_content navigation record still includes them.
+  const shopCollectionItems = navigation.edits.filter((item) => {
+    const label = item.label.trim().toLowerCase()
+    const href = item.href.trim().toLowerCase().replace(/\/+$/, "")
+    return (
+      label !== "shop all" &&
+      label !== "custom mount board" &&
+      href !== "/shop" &&
+      href !== "/products/custom-mount-board"
+    )
+  })
   // Link columns per mega menu; the mobile drawer reuses the same structure.
   const menuGroups: Record<MegaMenuKey, { title: string; items: NavMenuLink[] }[]> = {
-    collections: [{ title: "Collections", items: navigation.edits }],
+    collections: [{ title: "Collections", items: shopCollectionItems }],
     men: [
       { title: "Printing", items: navigation.menCollections },
       { title: "Services", items: navigation.categories },
@@ -370,7 +382,17 @@ export function Navbar({
   }
   // Shop menu: image 1 left, images 2-3 right. Services menu: images 2-3 right.
   // Older saved content may have fewer images, so every slot is optional.
-  const navCards = navigation.cards.slice(0, 3)
+  const navCards = navigation.cards.slice(0, 3).map((card, index) =>
+    index === 1
+      ? {
+          image: "/images/pages/mountcuttingservice/custom-mount-board-rail.jpg",
+          alt: "Layered archival custom mount boards with bevel-cut window and frame corners",
+          eyebrow: "Made to Measure",
+          title: "Custom Mount Board",
+          href: "/products/custom-mount-board",
+        }
+      : card
+  )
   const collectionsLeftCard = navCards[0]
   const collectionsRightCards = navCards.slice(1, 3)
   const menCards = navCards.length > 2 ? navCards.slice(1, 3) : navCards.slice(0, 2)

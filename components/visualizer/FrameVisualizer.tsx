@@ -20,6 +20,7 @@ export function FrameVisualizer() {
   return (
     <div
       ref={rootRef}
+      data-lenis-prevent
       className="fw-viz"
       suppressHydrationWarning
       dangerouslySetInnerHTML={{ __html: VISUALIZER_MARKUP }}

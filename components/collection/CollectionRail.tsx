@@ -4,31 +4,44 @@ import { listPublishedCollectionsWithImages } from "@/lib/store/catalog"
 import { cn } from "@/lib/utils"
 
 const FALLBACK_IMAGE = "/images/home/hero-2.webp"
+const CUSTOM_MOUNT_BOARD_FRAME = {
+  id: "/products/custom-mount-board",
+  title: "Custom Mount Board",
+  href: "/products/custom-mount-board",
+  image: "/images/pages/mountcuttingservice/custom-mount-board-rail.jpg",
+}
 
 /**
  * The collections hung as framed pictures on a picture rail. Shown at the top
  * of the shop page and on the home page. One frame per collection link in the
- * site navigation, each opening its collection.
+ * site navigation, plus Custom Mount Board.
  */
 export async function CollectionRail({ fallbackImage, className }: { fallbackImage?: string; className?: string }) {
   const [collections, siteContent] = await Promise.all([listPublishedCollectionsWithImages(5), getSiteContent()])
   const image = fallbackImage || collections.find((collection) => collection.image)?.image || FALLBACK_IMAGE
 
-  const items: PictureRailItem[] = siteContent.navigation.edits
-    .filter((link) => link.href.startsWith("/collections/"))
-    .map((link, index) => {
-      const collection = collections.find((entry) => `/collections/${entry.slug}` === link.href)
-      return {
-        id: link.href,
-        title: link.label,
-        href: link.href,
-        image: collection?.image || image,
-        frame: (["oak", "black", "white"] as const)[index % 3],
-        mat: true,
-        aspect: index % 2 === 0 ? 0.8 : 1,
-        drop: index % 2 === 0 ? 0 : 0.12,
-      }
-    })
+  const railLinks = [
+    ...siteContent.navigation.edits
+      .filter((link) => link.href.startsWith("/collections/"))
+      .map((link) => {
+        const collection = collections.find((entry) => `/collections/${entry.slug}` === link.href)
+        return {
+          id: link.href,
+          title: link.label,
+          href: link.href,
+          image: collection?.image || image,
+        }
+      }),
+    CUSTOM_MOUNT_BOARD_FRAME,
+  ]
+
+  const items: PictureRailItem[] = railLinks.map((entry, index) => ({
+    ...entry,
+    frame: (["oak", "black", "white"] as const)[index % 3],
+    mat: true,
+    aspect: index % 2 === 0 ? 0.8 : 1,
+    drop: index % 2 === 0 ? 0 : 0.12,
+  }))
 
   return (
     <PictureRailGallery

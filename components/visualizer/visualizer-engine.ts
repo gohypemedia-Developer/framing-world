@@ -266,8 +266,8 @@ function matsFor(fc,F){if(!fc.bands||!fc.bands.length)return null;const a=new Ar
 /* ---------------- state: layers from the artwork outwards ---------------- */
 const newMount=()=>({t:'mount',n:1,w:2,sides:null,ply:2,cols:['#f7f6f2'],rev:[],vg:false,vgd:10});
 const DEF_LAYERS=()=>[newMount(),{t:'glass',g:'clear'},{t:'frame',code:'51',fin:'p:darkbrown',gap:6}];
-const ST={aw:16,ah:20,unit:'in',keep:true,layers:DEF_LAYERS(),sel:2,wall:'#f0ece5',dims:true,view:'fit',zoom:1,panX:0,panY:0,pr:1,pc:1,pg:1,slot:0,back:'hard',collage:{r:1,c:3},shape:{k:'rect',n:6},wsh:{},wallW:96,kcols:[],wcal:null,wpos:{x:.5,y:.42}};
-let ART=null,ARTSRC='sample';const ARTX=[];   // ARTX[i]: photo i (i>0) of a multi-photo frame; photo 1 is ART
+const ST={aw:16,ah:20,unit:'in',keep:false,layers:DEF_LAYERS(),sel:2,wall:'#f0ece5',dims:true,view:'fit',zoom:1,panX:0,panY:0,pr:1,pc:1,pg:1,slot:0,back:'hard',collage:{r:1,c:3},shape:{k:'rect',n:6},wsh:{},wallW:96,kcols:[],wcal:null,wpos:{x:.5,y:.42}};
+let ART=null,ARTSRC='sample';const ARTX=[];const ARTFIT=[];   // ARTX[i]: photo i (i>0) of a multi-photo frame; ARTFIT[i]: {x,y,z} crop position inside frame
 // a flat profile of any width and depth (shaped frames)
 const flatMs=new Map();
 function flatM(L){const f=clamp(+L.fw||30,3,200),d=clamp(+L.fd||20,3,200),k=f+'x'+d;if(!flatMs.has(k))flatMs.set(k,{code:'Flat',face:f,depth:d,profile:{type:'flat'}});return flatMs.get(k)}
@@ -451,8 +451,9 @@ function bevelWin(g,x,y,w,h,b){const T=[[x,y],[x+w,y],[x+w-b,y+b],[x+b,y+b]],R=[
 function edgeShadow(g,x,y,w,h,sz,k){k=k==null?1:k;const mk=(x0,y0,x1,y1,a)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,`rgba(0,0,0,${a*k})`);gr.addColorStop(1,'rgba(0,0,0,0)');return gr};
  g.fillStyle=mk(0,y,0,y+sz,.42);g.fillRect(x,y,w,sz);g.fillStyle=mk(x,0,x+sz*.85,0,.34);g.fillRect(x,y,sz*.85,h);
  g.fillStyle=mk(0,y+h,0,y+h-sz*.4,.16);g.fillRect(x,y+h-sz*.4,w,sz*.4);g.fillStyle=mk(x+w,0,x+w-sz*.4,0,.14);g.fillRect(x+w-sz*.4,y,sz*.4,h)}
-function drawArt(g,x,y,w,h,i){const im=i?ARTX[i]:ART;if(!im){drawEmpty(g,x,y,w,h,i);return}const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,r=Math.max(w/iw,h/ih),sw=w/r,sh=h/r;
- g.save();g.imageSmoothingQuality='high';g.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h);g.restore()}
+function getFit(i){const k=i|0;if(!ARTFIT[k])ARTFIT[k]={x:0,y:0,z:1};return ARTFIT[k]}
+function drawArt(g,x,y,w,h,i){const im=i?ARTX[i]:ART;if(!im){drawEmpty(g,x,y,w,h,i);return}const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,f=getFit(i),z=clamp(+f.z||1,1,4),r=Math.max(w/iw,h/ih)*z,sw=w/r,sh=h/r,mx=Math.max(0,iw-sw),my=Math.max(0,ih-sh),sx=clamp(mx*(0.5+clamp(+f.x||0,-1,1)*0.5),0,mx),sy=clamp(my*(0.5+clamp(+f.y||0,-1,1)*0.5),0,my);
+ g.save();g.imageSmoothingQuality='high';g.drawImage(im,sx,sy,sw,sh,x,y,w,h);g.restore()}
 // no photo yet: a light card that says "Insert image"
 function drawEmpty(g,x,y,w,h,i){g.save();g.fillStyle='#e9e7e2';g.fillRect(x,y,w,h);const m=Math.min(w,h);if(m<24){g.restore();return}
  g.strokeStyle='#b7b2a8';g.lineWidth=Math.max(1,m*.006);g.setLineDash([m*.025,m*.02]);g.strokeRect(x+m*.05,y+m*.05,w-m*.1,h-m*.1);g.setLineDash([]);
@@ -500,11 +501,20 @@ $('keep').addEventListener('change',()=>{ST.keep=$('keep').checked;saveState()})
 $('aw').addEventListener('input',()=>{const v=u2in(parseFloat($('aw').value)||0);if(v<=0)return;const r=ST.ah/ST.aw;ST.aw=v;if(ST.keep&&ART){ST.ah=v*artRatio();$('ah').value=in2u(ST.ah)}else if(ST.keep){ST.ah=v*r;$('ah').value=in2u(ST.ah)}changed()});
 $('ah').addEventListener('input',()=>{const v=u2in(parseFloat($('ah').value)||0);if(v<=0)return;const r=ST.aw/ST.ah;ST.ah=v;if(ST.keep&&ART){ST.aw=v/artRatio();$('aw').value=in2u(ST.aw)}else if(ST.keep){ST.aw=v*r;$('aw').value=in2u(ST.aw)}changed()});
 const artRatio=()=>{const im=ART||sampleArtCached();return (im.naturalHeight||im.height)/(im.naturalWidth||im.width)};
-function setArt(img,src){ART=img;ARTSRC=src||'upload';const r=artRatio();if(ST.keep){ST.ah=Math.round(ST.aw*r*4)/4||ST.ah}syncSizes();thumb();changed()}
+function setArt(img,src){ART=img;ARTSRC=src||'upload';syncSizes();thumb();changed()}
 // every upload opens the crop / rotate / straighten window first
 function loadArtFile(f){if(!f||!/^image\//.test(f.type))return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>openIE(im,ST.slot|0);im.src=u}
 async function storeArt(im,key){try{const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,c=document.createElement('canvas'),k=Math.min(1,2400/Math.max(w,h));c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);await kvSet(key||'art',c.toDataURL('image/jpeg',.9))}catch(e){}}
-function thumb(){const c=$('artThumb'),g=c.getContext('2d'),im=ST.slot?ARTX[ST.slot]:ART;if(!im){drawEmpty(g,0,0,144,144,ST.slot|0);return}const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,r=Math.max(144/iw,144/ih);g.fillStyle='#eee';g.fillRect(0,0,144,144);g.drawImage(im,(144-iw*r)/2,(144-ih*r)/2,iw*r,ih*r)}
+function fitUI(){const box=$('artFitBox');if(!box)return;const i=ST.slot|0,im=i?ARTX[i]:ART;if(!im){box.hidden=true;return}box.hidden=false;const f=getFit(i);$('afZ').value=f.z;$('afX').value=f.x;$('afY').value=f.y;$('afZv').textContent=Math.round((+f.z||1)*100)+'%';$('afXv').textContent=Math.round((+f.x||0)*100)+'%';$('afYv').textContent=Math.round((+f.y||0)*100)+'%';const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,fa=Math.max(.1,+ST.aw||1)/Math.max(.1,+ST.ah||1),ia=iw/Math.max(1,ih),r=Math.max(fa/ia,ia/fa),n=$('afNote');if(n)n.textContent=r>1.04?`Photo is ${ia>fa?'wider':'taller'} than the ${ST.aw}"×${ST.ah}" frame — drag the sliders to choose what shows.`:'Slide or zoom to choose which part shows inside the frame.'}
+['afZ','afX','afY'].forEach(id=>{const el=$(id);if(!el)return;el.addEventListener('input',()=>{const f=getFit(ST.slot|0);if(id==='afZ')f.z=+$('afZ').value;if(id==='afX')f.x=+$('afX').value;if(id==='afY')f.y=+$('afY').value;$('afZv').textContent=Math.round(f.z*100)+'%';$('afXv').textContent=Math.round(f.x*100)+'%';$('afYv').textContent=Math.round(f.y*100)+'%';scheduleRender(false)});el.addEventListener('change',()=>changed())});
+if($('afReset'))$('afReset').addEventListener('click',()=>{ARTFIT[ST.slot|0]={x:0,y:0,z:1};fitUI();changed()});
+function photoSlotsUI(){const box=$('pSlots'),drop=$('artDrop'),editBtn=$('artEdit');if(!box||!drop)return;const on=multi();box.hidden=!on;drop.hidden=on;if(!on){if(editBtn)editBtn.textContent='Crop · rotate · straighten';return}
+ const n=nSlots(),cur=clamp(ST.slot|0,0,n-1);ST.slot=cur;if(editBtn)editBtn.textContent=`Crop · rotate · Photo ${cur+1}`;
+ box.innerHTML=Array.from({length:n},(_,i)=>{const im=i?ARTX[i]:ART,has=!!im;return `<div class="pslot" role="button" tabindex="0" data-slot="${i}" aria-pressed="${i===cur}"><div class="pslot-th${has?'':' empty'}" data-th="${i}">${has?'':'+'}</div><div class="pslot-m"><b>Photo ${i+1}</b><small>${has?'Selected · adjust or replace':'Click to upload photo'}</small></div><button type="button" class="pslot-up" data-up="${i}">${has?'Change':'Upload'}</button></div>`}).join('');
+ for(let i=0;i<n;i++){const im=i?ARTX[i]:ART;if(!im)continue;const el=box.querySelector(`[data-th="${i}"]`);if(!el)continue;const cv=document.createElement('canvas');cv.width=96;cv.height=96;const g=cv.getContext('2d'),iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,r=Math.max(96/iw,96/ih);g.drawImage(im,(96-iw*r)/2,(96-ih*r)/2,iw*r,ih*r);el.style.backgroundImage=`url(${cv.toDataURL('image/jpeg',.72)})`}}
+if($('pSlots'))$('pSlots').addEventListener('click',e=>{const up=e.target.closest('[data-up]');if(up){ST.slot=+up.dataset.up;thumb();$('artFile').click();return}const row=e.target.closest('[data-slot]');if(!row)return;const i=+row.dataset.slot,im=i?ARTX[i]:ART;ST.slot=i;thumb();collageUI();if(!im)$('artFile').click()});
+if($('pSlots'))$('pSlots').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const row=e.target.closest('[data-slot]');if(!row)return;e.preventDefault();row.click()});
+function thumb(){const c=$('artThumb'),g=c.getContext('2d'),im=ST.slot?ARTX[ST.slot]:ART;photoSlotsUI();fitUI();if(!im){drawEmpty(g,0,0,144,144,ST.slot|0);return}const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,r=Math.max(144/iw,144/ih);g.fillStyle='#eee';g.fillRect(0,0,144,144);g.drawImage(im,(144-iw*r)/2,(144-ih*r)/2,iw*r,ih*r)}
 $('artDrop').addEventListener('click',()=>$('artFile').click());$('artDrop').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('artFile').click()}});
 $('artFile').addEventListener('change',()=>loadArtFile($('artFile').files[0]));
 ['dragover','dragenter'].forEach(k=>$('artDrop').addEventListener(k,e=>{e.preventDefault();$('artDrop').classList.add('over')}));
@@ -951,7 +961,7 @@ $('cSlots').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('artFile').addEventListener('change',()=>{setTimeout(()=>{$('artFile').value=''},0)});
 
 /* ---------------- ready looks ---------------- */
-const LOOKS=[['plain','Frame only'],['mount','With mount'],['double','Double mount'],['stif','Mount + stif'],['float','Float'],['museum','Museum'],['canvas','Canvas box'],['collage','Collage']];
+const LOOKS=[['plain','Frame only'],['mount','With mount'],['double','Double mount'],['stif','Mount + stiffener'],['float','Float'],['museum','Museum'],['canvas','Canvas box'],['collage','Collage']];
 function lookSVG(k){const R=(x,y,w,h,f,ex)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${ex||''}/>`,FR='#5a3a26',ART='#7d97b4',W='#f7f6f2';
  let s=R(1,1,50,40,FR);const art=(i)=>R(1+i,1+i,50-2*i,40-2*i,ART);
  if(k==='plain')s+=art(5);
@@ -963,7 +973,9 @@ function lookSVG(k){const R=(x,y,w,h,f,ex)=>`<rect x="${x}" y="${y}" width="${w}
  else if(k==='canvas')s=R(1,1,50,40,'#2b2b2e')+R(4,4,44,34,'#120c08')+art(6);
  else if(k==='collage')s+=R(5,5,42,32,W)+R(9,12,9,18,ART)+R(21.5,12,9,18,ART)+R(34,12,9,18,ART);
  return `<svg viewBox="0 0 52 42" aria-hidden="true">${s}</svg>`}
-$('looks').innerHTML=LOOKS.map(([k,n])=>`<button type="button" data-look="${k}">${lookSVG(k)}${n}</button>`).join('');
+$('looks').innerHTML=LOOKS.map(([k,n])=>`<button type="button" data-look="${k}" aria-pressed="false">${lookSVG(k)}${n}</button>`).join('');
+function inferLook(){if(multi())return 'collage';const L=ST.layers||[],hasM=L.find(l=>l.t==='mount'),hasF=L.find(l=>l.t==='frame'),hasS=L.find(l=>l.t==='stif'),hasSp=L.find(l=>l.t==='spacer'&&l.float),hasG=L.find(l=>l.t==='glass');if(hasF&&isBox(layerM(hasF)))return 'canvas';if(hasSp)return 'float';if(hasS)return 'stif';if(hasM&&hasM.n>=2&&hasG&&hasG.g==='museum')return 'museum';if(hasM&&hasM.n>=2)return 'double';if(hasM)return 'mount';return 'plain'}
+function syncLooks(){const active=ST.look||inferLook();root.querySelectorAll('#looks [data-look]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.look===active?'true':'false'))}
 function applyLook(k){const fr=[...ST.layers].reverse().find(l=>l.t==='frame'&&!isBox(layerM(l)))||{code:'51',fin:'p:darkbrown'},F={t:'frame',code:fr.code,fin:fr.fin,gap:6},G={t:'glass',g:'clear'};
  const stif=mouldings().find(isStif),box=mouldings().find(isBox);let L;
  if(k==='plain')L=[G,F];else if(k==='mount')L=[{...newMount(),w:2},G,F];
@@ -973,7 +985,8 @@ function applyLook(k){const fr=[...ST.layers].reverse().find(l=>l.t==='frame'&&!
  else if(k==='museum')L=[{...newMount(),n:2,w:3,cols:['#efeadf','#f7f6f2'],rev:[4]},{t:'glass',g:'museum'},F];
  else if(k==='canvas'){if(!box){say('There is no box frame moulding in the list.',true);return}L=[{t:'frame',code:box.code,fin:fr.fin,gap:6}];if(multi()){ST.collage={r:nRows(),c:nCols()};ST.pr=ST.pc=1;ST.slot=0}}
  else if(k==='collage'){L=[{...newMount(),n:2,w:1.5,cols:['#f7f6f2','#1d1d1f'],rev:[5]},G,F];if(!multi()){const c=ST.collage&&ST.collage.r*ST.collage.c>1?ST.collage:{r:1,c:3};ST.pr=c.r;ST.pc=c.c}}
- ST.layers=L;ST.sel=L.length-1;curBoard=0;renderLayers();renderLayerEditor();layoutChanged();say(`“${LOOKS.find(x=>x[0]===k)[1]}” look applied — change anything you like.`)}
+ ST.look=k;ST.layers=L;ST.sel=L.length-1;curBoard=0;syncLooks();renderLayers();renderLayerEditor();layoutChanged();say(`“${LOOKS.find(x=>x[0]===k)[1]}” look applied — change anything you like.`)}
+syncLooks();
 $('looks').addEventListener('click',e=>{const b=e.target.closest('[data-look]');if(b)applyLook(b.dataset.look)});
 
 /* ---------------- backing ---------------- */
@@ -981,7 +994,7 @@ function backUI(){$('backSeg').innerHTML=BACKS.map(([k,n,note,c])=>`<button type
 $('backSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ST.back=b.dataset.v;backUI();changed()});
 
 /* ---------------- undo / redo ---------------- */
-const UND={st:[],i:-1,t:0,skip:false},SNAPK=['aw','ah','pr','pc','pg','back','wall','layers','sel','collage'];
+const UND={st:[],i:-1,t:0,skip:false},SNAPK=['aw','ah','pr','pc','pg','back','wall','layers','sel','collage','look'];
 const snapST=()=>JSON.stringify(SNAPK.map(k=>ST[k]));
 function urUI(){$('undo').disabled=UND.i<=0;$('redo').disabled=UND.i>=UND.st.length-1}
 function pushUndo(){const s=snapST();if(UND.st[UND.i]===s)return;UND.st=UND.st.slice(0,UND.i+1);UND.st.push(s);if(UND.st.length>80)UND.st.shift();UND.i=UND.st.length-1;urUI()}
@@ -1001,33 +1014,67 @@ $('artEdit').addEventListener('click',()=>{const i=ST.slot|0,im=ORIG[i]||(i?ARTX
 
 /* ---------------- photo editor: crop, rotate 90°, straighten / take out skew ---------------- */
 const ORIG=[];   // the photo as uploaded, so it can be cropped again
-const IE={src:null,slot:0,rot:0,rc:null,q0:null,tilt:0,k:1,ox:0,oy:0,drag:-1};
-function openIE(im,slot){IE.src=im;IE.slot=slot;IE.rot=0;IE.tilt=0;ORIG[slot]=im;ieRotate(0);$('ieTilt').value=0;$('ieTiltV').textContent='0°';$('ie').showModal();ieDraw()}
+const IE={src:null,slot:0,rot:0,rc:null,q0:null,tilt:0,k:1,ox:0,oy:0,drag:-1,move:null,fit:{x:0,y:0,z:1},fRect:null,fDrag:null};
+function frameAsp(){return Math.max(.1,+ST.aw||1)/Math.max(.1,+ST.ah||1)}
+function ieFrameBox(bx,by,bw,bh){const fa=frameAsp(),fit=IE.fit||{x:0,y:0,z:1},z=clamp(+fit.z||1,1,4);let fw=bw,fh=bh;if(bw/Math.max(1,bh)>fa){fw=bh*fa}else{fh=bw/fa}fw/=z;fh/=z;const mx=Math.max(0,bw-fw),my=Math.max(0,bh-fh),fx=bx+mx*(0.5+clamp(+fit.x||0,-1,1)*0.5),fy=by+my*(0.5+clamp(+fit.y||0,-1,1)*0.5);return {bx,by,bw,bh,fx,fy,fw,fh,mx,my}}
+function openIE(im,slot){IE.src=im;IE.slot=slot;IE.rot=0;IE.tilt=0;IE.fit={...getFit(slot)};IE.fDrag=null;IE.drag=-1;IE.move=null;ORIG[slot]=im;ieRotate(0);$('ieTilt').value=0;$('ieTiltV').textContent='0°';$('ie').showModal();ieDraw()}
 function ieRotate(d){IE.rot=(IE.rot+d+4)%4;const s=IE.src,w=s.naturalWidth||s.width,h=s.naturalHeight||s.height,k=Math.min(1,4000/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k);
  const c=document.createElement('canvas'),sw=IE.rot%2;c.width=sw?H:W;c.height=sw?W:H;const g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(IE.rot*Math.PI/2);g.drawImage(s,-W/2,-H/2,W,H);
  IE.rc=c;ieWhole()}
-function ieWhole(){const c=IE.rc;IE.q0=[[0,0],[c.width,0],[c.width,c.height],[0,c.height]];IE.tilt=0;$('ieTilt').value=0;$('ieTiltV').textContent='0°';ieDraw()}
+function ieWhole(){const c=IE.rc;IE.q0=[[0,0],[c.width,0],[c.width,c.height],[0,c.height]];IE.tilt=0;IE.fit={x:0,y:0,z:1};$('ieTilt').value=0;$('ieTiltV').textContent='0°';ieDraw()}
+function ieFitFrame(){const c=IE.rc;if(!c)return;const fa=frameAsp(),ia=c.width/Math.max(1,c.height);let rw=c.width,rh=c.height;if(ia>fa){rw=c.height*fa}else{rh=c.width/fa}const x=(c.width-rw)/2,y=(c.height-rh)/2;IE.q0=[[x,y],[x+rw,y],[x+rw,y+rh],[x,y+rh]];IE.tilt=0;IE.fit={x:0,y:0,z:1};$('ieTilt').value=0;$('ieTiltV').textContent='0°';ieDraw()}
 function ieQ(){const q=IE.q0,cx=q.reduce((a,p)=>a+p[0],0)/4,cy=q.reduce((a,p)=>a+p[1],0)/4,a=IE.tilt*Math.PI/180,co=Math.cos(a),si=Math.sin(a);
  return q.map(([x,y])=>[cx+(x-cx)*co-(y-cy)*si,cy+(x-cx)*si+(y-cy)*co])}
 function ieDraw(){const cv=$('ieCv'),g=cv.getContext('2d'),c=IE.rc;if(!c)return;const pad=28,k=Math.min((cv.width-2*pad)/c.width,(cv.height-2*pad)/c.height);
  IE.k=k;IE.ox=(cv.width-c.width*k)/2;IE.oy=(cv.height-c.height*k)/2;g.fillStyle='#2b2b2e';g.fillRect(0,0,cv.width,cv.height);g.drawImage(c,IE.ox,IE.oy,c.width*k,c.height*k);
  const q=ieQ().map(([x,y])=>[IE.ox+x*k,IE.oy+y*k]);
  g.save();g.beginPath();g.rect(0,0,cv.width,cv.height);g.moveTo(...q[0]);q.slice(1).forEach(p=>g.lineTo(...p));g.closePath();g.fillStyle='rgba(0,0,0,.55)';g.fill('evenodd');g.restore();
+ // draggable & resizable gold frame window showing exact part visible in frame
+ const [oW,oH]=ieOutSize(),fa=frameAsp(),ca=oW/Math.max(1,oH),showFrameBox=Math.abs(ca/fa-1)>0.03||(IE.fit&&IE.fit.z>1.01);
+ IE.fRect=null;
+ const xs=q.map(p=>p[0]),ys=q.map(p=>p[1]),bx=Math.min(...xs),by=Math.min(...ys),bw=Math.max(...xs)-bx,bh=Math.max(...ys)-by;
  // thirds inside the crop help to see if it is straight
- const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1;g.beginPath();
+ const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];g.strokeStyle='rgba(255,255,255,.32)';g.lineWidth=1;g.beginPath();
  [1/3,2/3].forEach(t=>{const a=lerp(q[0],q[1],t),b=lerp(q[3],q[2],t),c2=lerp(q[0],q[3],t),d=lerp(q[1],q[2],t);g.moveTo(...a);g.lineTo(...b);g.moveTo(...c2);g.lineTo(...d)});g.stroke();
  g.strokeStyle='#e0242b';g.lineWidth=2;g.beginPath();g.moveTo(...q[0]);q.slice(1).forEach(p=>g.lineTo(...p));g.closePath();g.stroke();
- q.forEach(p=>{g.beginPath();g.arc(p[0],p[1],9,0,Math.PI*2);g.fillStyle='#e0242b';g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()});
- const [W,H]=ieOutSize();$('ieInfo').textContent=`Result: ${W} × ${H} px`}
+ q.forEach(p=>{g.beginPath();g.arc(p[0],p[1],8,0,Math.PI*2);g.fillStyle='#e0242b';g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()});
+ if(showFrameBox){const F=ieFrameBox(bx,by,bw,bh);IE.fRect=F;
+  g.save();g.beginPath();g.rect(bx,by,bw,bh);g.rect(F.fx,F.fy,F.fw,F.fh);g.fillStyle='rgba(0,0,0,.48)';g.fill('evenodd');
+  g.setLineDash([7,5]);g.strokeStyle='#ffd166';g.lineWidth=2.5;g.strokeRect(F.fx,F.fy,F.fw,F.fh);g.setLineDash([]);
+  // draggable gold corner handles for resizing/zooming the frame box
+  [[F.fx,F.fy],[F.fx+F.fw,F.fy],[F.fx+F.fw,F.fy+F.fh],[F.fx,F.fy+F.fh]].forEach(p=>{g.beginPath();g.arc(p[0],p[1],8,0,Math.PI*2);g.fillStyle='#ffd166';g.fill();g.strokeStyle='#1e1f22';g.lineWidth=2;g.stroke()});
+  g.fillStyle='rgba(20,20,22,.86)';const zPct=Math.round((IE.fit.z||1)*100),lbl=`Frame (${ST.aw}" × ${ST.ah}")${zPct>100?' · '+zPct+'%':''}`;g.font='600 13px Segoe UI,Arial';const tw=g.measureText(lbl).width+16,lx=F.fx+(F.fw-tw)/2,ly=F.fy+10;g.fillRect(lx,ly,tw,24);g.fillStyle='#ffd166';g.textAlign='center';g.textBaseline='middle';g.fillText(lbl,F.fx+F.fw/2,ly+12);g.restore()}
+ $('ieInfo').textContent=showFrameBox?`Result: ${oW} × ${oH} px · Drag the yellow box to move, drag its corners to resize (${ST.aw}" × ${ST.ah}")`:`Result: ${oW} × ${oH} px · Drag inside box to move crop`}
 function ieOutSize(){const q=ieQ(),d=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);let W=Math.max(d(q[0],q[1]),d(q[3],q[2])),H=Math.max(d(q[0],q[3]),d(q[1],q[2]));const k=Math.min(1,2400/Math.max(W,H));return [Math.max(2,Math.round(W*k)),Math.max(2,Math.round(H*k))]}
 const iePos=e=>{const cv=$('ieCv'),r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
-$('ieCv').addEventListener('pointerdown',e=>{const [x,y]=iePos(e),q=ieQ().map(([a,b])=>[IE.ox+a*IE.k,IE.oy+b*IE.k]);let best=-1,bd=24;q.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i}});
- IE.drag=best;if(best>=0)$('ieCv').setPointerCapture(e.pointerId)});
-$('ieCv').addEventListener('pointermove',e=>{if(IE.drag<0)return;const [x,y]=iePos(e),c=IE.rc;let px=clamp((x-IE.ox)/IE.k,0,c.width),py=clamp((y-IE.oy)/IE.k,0,c.height);
+$('ieCv').addEventListener('pointerdown',e=>{const [x,y]=iePos(e),q=ieQ().map(([a,b])=>[IE.ox+a*IE.k,IE.oy+b*IE.k]);
+ // 1. check gold frame window corners first (resize/zoom)
+ const F=IE.fRect;if(F){const fc=[[F.fx,F.fy],[F.fx+F.fw,F.fy],[F.fx+F.fw,F.fy+F.fh],[F.fx,F.fy+F.fh]];let fi=-1,fd=20;fc.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<fd){fd=d;fi=i}});
+  if(fi>=0){IE.fDrag={mode:'resize',corner:fi,sx:x,sy:y,F:{...F},fit:{...IE.fit}};IE.drag=-1;IE.move=null;$('ieCv').setPointerCapture(e.pointerId);return}}
+ // 2. check red straighten corners
+ let best=-1,bd=22;q.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;best=i}});
+ if(best>=0){IE.drag=best;IE.move=null;IE.fDrag=null;$('ieCv').setPointerCapture(e.pointerId);return}
+ // 3. dragging inside the gold frame box moves which part shows in frame
+ if(F&&x>=F.fx&&x<=F.fx+F.fw&&y>=F.fy&&y<=F.fy+F.fh){IE.fDrag={mode:'move',sx:x,sy:y,F:{...F},fit:{...IE.fit}};IE.drag=-1;IE.move=null;$('ieCv').setPointerCapture(e.pointerId);return}
+ // 4. dragging anywhere else inside the red crop box moves the crop box
+ const xs=q.map(p=>p[0]),ys=q.map(p=>p[1]);if(x>=Math.min(...xs)&&x<=Math.max(...xs)&&y>=Math.min(...ys)&&y<=Math.max(...ys)){IE.move={sx:(x-IE.ox)/IE.k,sy:(y-IE.oy)/IE.k,q:IE.q0.map(p=>[p[0],p[1]])};IE.drag=-1;IE.fDrag=null;$('ieCv').setPointerCapture(e.pointerId)}});
+$('ieCv').addEventListener('pointermove',e=>{const [x,y]=iePos(e),c=IE.rc;if(!c)return;
+ if(IE.fDrag){const D=IE.fDrag,F=D.F,fa=frameAsp();
+  if(D.mode==='move'){const nx=clamp(F.fx+(x-D.sx),F.bx,F.bx+F.bw-F.fw),ny=clamp(F.fy+(y-D.sy),F.by,F.by+F.bh-F.fh);IE.fit={x:F.mx>0?((nx-F.bx)/F.mx-0.5)*2:0,y:F.my>0?((ny-F.by)/F.my-0.5)*2:0,z:D.fit.z}}
+  else{const baseW=F.bw/Math.max(1,F.bh)>fa?F.bh*fa:F.bw,opp=[[F.fx+F.fw,F.fy+F.fh],[F.fx,F.fy+F.fh],[F.fx,F.fy],[F.fx+F.fw,F.fy]][D.corner],sx=D.corner===0||D.corner===3?-1:1,sy=D.corner===0||D.corner===1?-1:1;
+   const dw=Math.max(40,Math.abs(x-opp[0])),dh=Math.max(40,Math.abs(y-opp[1])),reqW=Math.max(dw,dh*fa);
+   const maxW=Math.min(F.bw,F.bh*fa),maxWFromOpp=Math.min(sx>0?F.bx+F.bw-opp[0]:opp[0]-F.bx,(sy>0?F.by+F.bh-opp[1]:opp[1]-F.by)*fa);
+   const nw=clamp(reqW,Math.max(48,baseW/4),Math.min(maxW,Math.max(48,maxWFromOpp))),nh=nw/fa;
+   const nfx=sx>0?opp[0]:opp[0]-nw,nfy=sy>0?opp[1]:opp[1]-nh,nz=clamp(baseW/nw,1,4),mx=Math.max(0,F.bw-nw),my=Math.max(0,F.bh-nh);
+   IE.fit={x:mx>0?clamp(((nfx-F.bx)/mx-0.5)*2,-1,1):0,y:my>0?clamp(((nfy-F.by)/my-0.5)*2,-1,1):0,z:nz}}
+  ieDraw();return}
+ if(IE.move){let dx=(x-IE.ox)/IE.k-IE.move.sx,dy=(y-IE.oy)/IE.k-IE.move.sy;const xs=IE.move.q.map(p=>p[0]),ys=IE.move.q.map(p=>p[1]);dx=clamp(dx,-Math.min(...xs),c.width-Math.max(...xs));dy=clamp(dy,-Math.min(...ys),c.height-Math.max(...ys));IE.q0=IE.move.q.map(p=>[p[0]+dx,p[1]+dy]);ieDraw();return}
+ if(IE.drag<0){const cv=$('ieCv'),F=IE.fRect;let cur='crosshair';if(F){const fc=[[F.fx,F.fy],[F.fx+F.fw,F.fy],[F.fx+F.fw,F.fy+F.fh],[F.fx,F.fy+F.fh]];const ci=fc.findIndex(p=>Math.hypot(p[0]-x,p[1]-y)<20);if(ci===0||ci===2)cur='nwse-resize';else if(ci===1||ci===3)cur='nesw-resize';else if(x>=F.fx&&x<=F.fx+F.fw&&y>=F.fy&&y<=F.fy+F.fh)cur='grab'}cv.style.cursor=cur;return}
+ let px=clamp((x-IE.ox)/IE.k,0,c.width),py=clamp((y-IE.oy)/IE.k,0,c.height);
  // the corner is placed where it was dropped; undo the tilt so it stays there
  const q=IE.q0,cx=q.reduce((a,p)=>a+p[0],0)/4,cy=q.reduce((a,p)=>a+p[1],0)/4,a=-IE.tilt*Math.PI/180;q[IE.drag]=[cx+(px-cx)*Math.cos(a)-(py-cy)*Math.sin(a),cy+(px-cx)*Math.sin(a)+(py-cy)*Math.cos(a)];ieDraw()});
-$('ieCv').addEventListener('pointerup',()=>{IE.drag=-1});
-$('ieL').addEventListener('click',()=>ieRotate(-1));$('ieR').addEventListener('click',()=>ieRotate(1));$('ieAll').addEventListener('click',ieWhole);
+$('ieCv').addEventListener('pointerup',()=>{IE.drag=-1;IE.move=null;IE.fDrag=null});
+$('ieL').addEventListener('click',()=>ieRotate(-1));$('ieR').addEventListener('click',()=>ieRotate(1));$('ieFit').addEventListener('click',ieFitFrame);$('ieAll').addEventListener('click',ieWhole);
 $('ieTilt').addEventListener('input',()=>{IE.tilt=+$('ieTilt').value;$('ieTiltV').textContent=IE.tilt.toFixed(1)+'°';ieDraw()});
 // perspective warp of the four corners onto a straight rectangle
 function ieWarp(){const c=IE.rc,q=ieQ(),[W,H]=ieOutSize(),full=IE.tilt===0&&q.every((p,i)=>Math.abs(p[0]-[0,c.width,c.width,0][i])<.5&&Math.abs(p[1]-[0,0,c.height,c.height][i])<.5);
@@ -1040,7 +1087,7 @@ function ieWarp(){const c=IE.rc,q=ieQ(),[W,H]=ieOutSize(),full=IE.tilt===0&&q.ev
   const i00=(ya*sw+xa)*4,i10=(ya*sw+xb)*4,i01=(yb*sw+xa)*4,i11=(yb*sw+xb)*4,k=(y*W+x)*4;
   for(let ch=0;ch<3;ch++){const a=src[i00+ch]+(src[i10+ch]-src[i00+ch])*fx,b=src[i01+ch]+(src[i11+ch]-src[i01+ch])*fx;d[k+ch]=a+(b-a)*fy}d[k+3]=255}}
  og.putImageData(out,0,0);return o}
-$('ieOk').addEventListener('click',()=>{const b=$('ieOk');b.disabled=true;setTimeout(()=>{try{const res=ieWarp(),i=IE.slot;
+$('ieOk').addEventListener('click',()=>{const b=$('ieOk');b.disabled=true;setTimeout(()=>{try{const res=ieWarp(),i=IE.slot;ARTFIT[i]=IE.fRect?{x:clamp(+IE.fit.x||0,-1,1),y:clamp(+IE.fit.y||0,-1,1),z:clamp(+IE.fit.z||1,1,4)}:{x:0,y:0,z:1};
   if(i===0){setArt(res,'upload')}else{ARTX[i]=res;thumb();changed()}
   collageUI();$('ie').close()}finally{b.disabled=false}},20)});
 
@@ -1417,7 +1464,7 @@ function withItem(i,fn){const it=GAL.items[i];if(i===GAL.cur||!it||!it.d)return 
  applyD(it.d,it.art,it.artx);try{return fn()}finally{DKEYS.forEach(k=>{ST[k]=keep[k]});ART=ka;ARTX.length=0;kx.forEach((v,j)=>{ARTX[j]=v})}}
 function wallXform(W,H,opt){if(wallOn()){const X=wallXf(W,H,opt);return {img:true,...X,ppc:X.ppi,cx0:X.ix+X.iw*X.is/2,cy0:X.iy+X.ih*X.is/2}}
  const ppc=W/Math.max(24,+ST.wallW||120)*((opt&&opt.zoom)||1);return {img:false,ppc,cx0:W/2+((opt&&opt.panX)||0),cy0:H/2+((opt&&opt.panY)||0)}}
-function refreshAll(){$('keep').checked=ST.keep;syncSizes();shapeUI();collageUI();backUI();renderLayers();renderLayerEditor();galUI();descEdited=false;changed()}
+function refreshAll(){$('keep').checked=ST.keep;syncSizes();syncLooks();shapeUI();collageUI();backUI();renderLayers();renderLayerEditor();galUI();descEdited=false;changed()}
 function selectItem(i){if(i===GAL.cur||!GAL.items[i])return;saveCur();const it=GAL.items[i];applyD(clone(it.d),it.art,it.artx);GAL.cur=i;UND.st=[];UND.i=-1;refreshAll();setTimeout(pushUndo,450)}
 const itemSize=i=>withItem(i,()=>{const G=geom();return {w:G.ow,h:G.oh}});
 function fitWall(){if(wallOn())return;const xs=GAL.items.map((it,i)=>{const s=itemSize(i);return [it.x-s.w/2,it.x+s.w/2]}),w=Math.max(...xs.map(a=>a[1]))-Math.min(...xs.map(a=>a[0]));
@@ -1557,7 +1604,7 @@ const _desc=description;description=function(){let s=_desc();if(curvy())return s
 
 /* ---------------- start again ---------------- */
 function resetAll(){ART=null;ARTX.length=0;ORIG.length=0;GAL.items=[{id:1,x:0,y:0}];GAL.cur=0;GAL.seq=1;
- Object.assign(ST,{aw:16,ah:20,keep:true,layers:DEF_LAYERS(),sel:2,pr:1,pc:1,pg:1,slot:0,back:'hard',collage:{r:1,c:3},shape:{k:'rect',n:6},wsh:{},view:'fit',zoom:1,panX:0,panY:0});
+ Object.assign(ST,{aw:16,ah:20,keep:false,look:'mount',layers:DEF_LAYERS(),sel:2,pr:1,pc:1,pg:1,slot:0,back:'hard',collage:{r:1,c:3},shape:{k:'rect',n:6},wsh:{},view:'fit',zoom:1,panX:0,panY:0});
  $('zoom').value=1;curBoard=0;updView();tab('photo');refreshAll();UND.st=[];UND.i=-1;setTimeout(pushUndo,450);say('Started again — insert a picture to begin.')}
 $('resetBtn').addEventListener('click',()=>{if(!(ART||ARTX.some(Boolean)||GAL.items.length>1)||confirm('Start again? This clears the picture and every frame on the wall.'))resetAll()});
 
@@ -1567,7 +1614,33 @@ if(SITE){root.classList.add('site');
  const waNo=String(SITE.whatsapp||'').replace(/\D/g,''),mail=SITE.email||'';$('mailBtn').hidden=!mail;$('waBtn').hidden=!waNo;
  const say2=t=>{$('msg2').textContent=t};
  const msgText=()=>`Hello Framing World, I would like this frame made:\n\n${description()}\n\n(Designed in your Frame Visualizer)`;
- $('waBtn').addEventListener('click',()=>{window.open('https://wa.me/'+waNo+'?text='+encodeURIComponent(msgText()),'_blank','noopener');say2('WhatsApp opens with your frame details. Tip: save the picture and attach it in the chat.')});
+ $('waBtn').addEventListener('click',async()=>{const btn=$('waBtn'),text=msgText(),waUrl='https://wa.me/'+waNo+'?text='+encodeURIComponent(text);
+  const fl=[...ST.layers].reverse().find(l=>l.t==='frame'),fname=`Frame-${fl?fl.code:''}-${fmtIn(ST.aw).replace('"','')}x${fmtIn(ST.ah).replace('"','')}.png`.replace(/[^a-zA-Z0-9._-]+/g,'-');
+  const isMobile=window.matchMedia&&window.matchMedia('(pointer: coarse)').matches;
+  const waTab=!isMobile?window.open('','_blank'):null;
+  btn.disabled=true;say2('Preparing your frame image…');
+  try{
+   const blob=await previewBlob();
+   const file=blob?new File([blob],fname,{type:'image/png'}):null;
+   // Mobile: share the actual frame image + text straight into WhatsApp
+   if(isMobile&&file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],text});say2('Choose WhatsApp to send your frame image and details.');return}
+    catch(err){if(err&&err.name==='AbortError'){say2('');return}}
+   }
+   // Copy PNG to clipboard so the customer can press Ctrl+V / Cmd+V in WhatsApp chat
+   let copied=false;
+   if(blob&&navigator.clipboard&&typeof ClipboardItem!=='undefined'){
+    try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);copied=true}catch{copied=false}
+   }
+   if(!copied&&blob){
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+   }
+   if(waTab){waTab.opener=null;waTab.location.href=waUrl}else{window.open(waUrl,'_blank','noopener')}
+   say2(copied?'WhatsApp opened! Press Ctrl+V (⌘+V on Mac) in the chat to paste your frame image.':'WhatsApp opened and frame image saved to Downloads — attach it in the chat.');
+  }catch{
+   if(waTab){waTab.opener=null;waTab.location.href=waUrl}else{window.open(waUrl,'_blank','noopener')}
+   say2('WhatsApp opened with your frame details. Save the picture and attach it in the chat.');
+  }finally{btn.disabled=false}});
  $('mailBtn').addEventListener('click',()=>{location.href='mailto:'+mail+'?subject='+encodeURIComponent('Frame enquiry')+'&body='+encodeURIComponent(msgText())});
  $('dlImg2').addEventListener('click',()=>$('dlImg').click());$('dlSpec2').addEventListener('click',()=>$('dlSpec').click());
  const t=root.querySelector('header .t');if(t)t.innerHTML='Design your frame<small>Framing World · see it before it is made</small>'}

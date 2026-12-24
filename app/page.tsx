@@ -7,7 +7,6 @@ import { CollectionCarousel } from "@/components/home/CollectionCarousel"
 // import { EditorialSection } from "@/components/home/EditorialSection"
 // import { ProductBannerSection } from "@/components/home/ProductBannerSection"
 import { AboutStudioSection } from "@/components/home/AboutStudioSection"
-import { LookbookCarousel } from "@/components/home/LookbookCarousel"
 import { LaunchOfferBar } from "@/components/home/LaunchOfferBar"
 import { FeatureBannerSection } from "@/components/home/FeatureBannerSection"
 import { ProductGridSection } from "@/components/home/TrendingSection"
@@ -48,7 +47,7 @@ export default async function Home() {
   const cleanedCards = filterSharedCardImages([...rawBestSellers, ...rawNewArrivals])
   const bestSellers = cleanedCards.slice(0, rawBestSellers.length).map((product) => ({
     ...product,
-    badge: product.badge || "Best Seller",
+    badge: product.badge || "Digital Fine Art",
   }))
   const newArrivals = cleanedCards.slice(rawBestSellers.length).map((product) => ({
     ...product,
@@ -73,13 +72,12 @@ export default async function Home() {
       <ProcessVideoSection />
       <ProductGridSection
         id="bestsellers"
-        title="Best Sellers"
+        title="Digital Fine Art"
         products={bestSellers}
         viewAllHref="/collections/best-selling-frames"
       />
       <CollectionCarousel slides={banners.denimCarousel} title="Explore the Collections" />
       {/* <EditorialSection banners={banners.editorial} /> */}
-      <LookbookCarousel />
       {/* <ProductBannerSection banner={banners.bottom} /> */}
       <AboutStudioSection />
     </main>

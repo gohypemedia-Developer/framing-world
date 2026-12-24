@@ -277,8 +277,6 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   navigation: {
     // First menu ("Shop"): collection links.
     edits: [
-      { label: "Shop All", href: "/shop" },
-      { label: "Custom Mount Board", href: "/products/custom-mount-board" },
       { label: "Custom Stretcher", href: "/products/custom-stretcher" },
       { label: "Imported Wooden Frames", href: "/collections/imported-wooden-frames" },
       { label: "Wall Gallery", href: "/collections/wall-gallery" },
@@ -317,11 +315,11 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         href: "/collections/wall-gallery",
       },
       {
-        image: "/images/home/hero-2.webp",
-        alt: "Three framed landscape prints above a sofa",
-        eyebrow: "Museum Quality",
-        title: "Custom Framing",
-        href: "/collections/imported-wooden-frames",
+        image: "/images/pages/mountcuttingservice/custom-mount-board-rail.jpg",
+        alt: "Layered archival custom mount boards with bevel-cut window and frame corners",
+        eyebrow: "Made to Measure",
+        title: "Custom Mount Board",
+        href: "/products/custom-mount-board",
       },
       {
         image: "/images/home/hero-3.webp",
