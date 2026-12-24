@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 const FALLBACK_IMAGE = "/images/home/hero-2.webp"
 const CUSTOM_MOUNT_BOARD_FRAME = {
   id: "/products/custom-mount-board",
-  title: "Build Your Frame",
+  title: "Make Your Own Custom Frame",
   href: "/products/custom-mount-board",
   image: "/images/pages/mountcuttingservice/custom-mount-board-rail.jpg",
 }

@@ -23,7 +23,7 @@ export function BuildYourFrameSection() {
             Made to Measure
           </p>
           <h2 id="build-your-frame-heading" className="type-title mt-4">
-            Build Your Frame
+            Make Your Own Custom Frame
           </h2>
           <p className="mt-5 max-w-md text-base leading-relaxed text-black/65">
             Make your own custom frame. Upload your photo, explore frame finishes

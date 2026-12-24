@@ -5,6 +5,7 @@ import { CollectionBenefitsBar } from "@/components/collection/CollectionBenefit
 import { resolvePage, type ResolvedPage } from "@/lib/page-content"
 import { getSiteContent } from "@/lib/store/site"
 import { MadeToMeasure } from "@/components/collection/MadeToMeasure"
+import { BuildYourFrameSection } from "@/components/home/BuildYourFrameSection"
 import { CollectionRecommendations } from "@/components/collection/CollectionRecommendations"
 import { ProductListing, buildEditorialImages } from "@/components/collection/ProductListing"
 import { parseSort, sortProducts } from "@/components/collection/productSort"
@@ -101,7 +102,12 @@ export default async function Page({
 
   return (
     <main className="flex-1 bg-white">
-      {!categorySlug && !filter ? <MadeToMeasure /> : null}
+      {!categorySlug && !filter ? (
+        <>
+          <BuildYourFrameSection />
+          <MadeToMeasure />
+        </>
+      ) : null}
       <ProductListing
         title={title}
         products={sorted}

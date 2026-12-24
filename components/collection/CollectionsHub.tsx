@@ -1,4 +1,5 @@
 import { CollectionRail } from "@/components/collection/CollectionRail"
+import { BuildYourFrameSection } from "@/components/home/BuildYourFrameSection"
 import { MadeToMeasure } from "@/components/collection/MadeToMeasure"
 import { ProductListing } from "@/components/collection/ProductListing"
 import { CollectionRecommendations } from "@/components/collection/CollectionRecommendations"
@@ -22,6 +23,8 @@ export async function CollectionsHub({ sort: sortParam }: { sort?: string | stri
       {page.show("hero") ? (
         <CollectionRail fallbackImage={heroImage} />
       ) : null}
+
+      <BuildYourFrameSection />
 
       <MadeToMeasure />
 
