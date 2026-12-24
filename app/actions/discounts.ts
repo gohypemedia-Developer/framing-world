@@ -1,7 +1,7 @@
 "use server"
 
 import { permissionErrorMessage } from "@/lib/server/dal/auth"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 import { Prisma } from "@/generated/prisma/client"
 import {
   createDiscount,
@@ -17,6 +17,7 @@ import {
 } from "@/lib/validations/discount"
 
 function revalidateDiscountPaths(ids: string[] = []) {
+  updateTag("catalog")
   revalidatePath("/")
   revalidatePath("/shop")
   revalidatePath("/products/[slug]", "page")

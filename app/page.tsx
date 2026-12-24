@@ -32,7 +32,7 @@ const getCachedHomeData = unstable_cache(
     return { bestSellerProducts, newestProducts, banners }
   },
   ["home-page-data"],
-  { revalidate: 300 },
+  { revalidate: 300, tags: ["catalog", "banners"] },
 )
 
 export default async function Home() {

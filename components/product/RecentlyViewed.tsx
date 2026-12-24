@@ -55,24 +55,50 @@ function subscribe(listener: () => void) {
 export function RecentlyViewed({
   current,
   hoverBySlug,
+  liveBySlug,
 }: {
   current: ViewedProduct
   hoverBySlug?: Record<string, string>
+  liveBySlug?: Record<string, ViewedProduct>
 }) {
   const raw = useSyncExternalStore(subscribe, readRaw, () => "[]")
-  const others = parse(raw).filter((item) => item.id !== current.id).slice(0, SHOWN)
+  const others = parse(raw)
+    .filter((item) => item.id !== current.id)
+    .flatMap((item) => {
+      if (!liveBySlug) return [item]
+      const live = liveBySlug[item.slug]
+      if (!live) return []
+      return [
+        {
+          ...live,
+          // Keep stored values only as fallback for empty strings.
+          image: live.image || item.image,
+          hoverImage: live.hoverImage || item.hoverImage,
+          price: live.price || item.price,
+          line: live.line || item.line,
+        },
+      ]
+    })
+    .slice(0, SHOWN)
 
   useEffect(() => {
     try {
-      const next = [current, ...parse(readRaw()).filter((item) => item.id !== current.id)].slice(0, MAX_STORED)
+      const existing = parse(readRaw())
+        .filter((item) => item.id !== current.id)
+        .flatMap((item) => {
+          if (!liveBySlug) return [item]
+          const live = liveBySlug[item.slug]
+          return live ? [{ ...live, image: live.image || item.image, hoverImage: live.hoverImage || item.hoverImage, price: live.price || item.price, line: live.line || item.line }] : []
+        })
+      const next = [current, ...existing].slice(0, MAX_STORED)
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
       listeners.forEach((listener) => listener())
     } catch {
       // Storage can be blocked (private mode); the row simply doesn't show.
     }
-    // Record once per product.
+    // Record and refresh live snapshots once per product.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current.id])
+  }, [current.id, current.price, current.title, current.image, current.line])
 
   if (others.length === 0) return null
 

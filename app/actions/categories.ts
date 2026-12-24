@@ -1,6 +1,6 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 import { z } from "zod"
 
 import { assertPermission, permissionErrorMessage } from "@/lib/server/dal/auth"
@@ -21,6 +21,7 @@ export type CategoryActionState =
     }
 
 function revalidateCategoryPaths(categoryId?: string) {
+  updateTag("catalog")
   revalidatePath("/")
   revalidatePath("/shop")
   revalidatePath("/collections")

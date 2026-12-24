@@ -1,7 +1,7 @@
 "use server"
 
 import { permissionErrorMessage } from "@/lib/server/dal/auth"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 import { z } from "zod"
 
 import {
@@ -27,6 +27,7 @@ export type BannerActionState =
     }
 
 function revalidateBannerPaths(bannerId?: string) {
+  updateTag("banners")
   revalidatePath("/")
   revalidatePath("/shop")
   revalidatePath("/dashboard/banners")

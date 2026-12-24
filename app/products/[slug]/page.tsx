@@ -61,6 +61,25 @@ export default async function Page(props: PageProps) {
       .filter((p) => p.gallery && p.gallery.length > 1 && p.gallery[1] && p.gallery[1] !== p.gallery[0])
       .map((p) => [p.slug, p.gallery![1]]),
   )
+  const liveBySlug = Object.fromEntries(
+    publishedProducts.map((p) => {
+      const image = p.image || p.gallery?.[0] || ""
+      const altImage =
+        p.gallery && p.gallery.length > 1 && p.gallery[1] && p.gallery[1] !== image ? p.gallery[1] : ""
+      return [
+        p.slug,
+        {
+          id: p.id,
+          slug: p.slug,
+          title: p.title,
+          image,
+          hoverImage: altImage,
+          price: p.price && p.price !== "N/A" ? p.price : "",
+          line: p.lineName || p.category?.name || "",
+        },
+      ]
+    }),
+  )
 
   return (
     <main className="flex-1 bg-white text-black w-full min-w-0 overflow-x-clip">
@@ -104,6 +123,7 @@ export default async function Page(props: PageProps) {
             line: product.editLabel,
           }}
           hoverBySlug={hoverBySlug}
+          liveBySlug={liveBySlug}
         />
       )}
     </main>

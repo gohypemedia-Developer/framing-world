@@ -1,6 +1,6 @@
 "use server"
 
-import { revalidatePath } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 import { z } from "zod"
 
 import {
@@ -39,6 +39,7 @@ function mutationError(error: unknown): string {
 }
 
 function revalidateProductPaths(productId?: string, slug?: string) {
+  updateTag("catalog")
   revalidatePath("/")
   revalidatePath("/shop")
   revalidatePath("/collections")
@@ -199,6 +200,7 @@ export async function importProductsAction(input: unknown) {
 
 export async function attachProductImageAction(input: unknown) {
   const image = await attachProductImage(input)
+  updateTag("catalog")
   revalidatePath("/dashboard/products")
 
   return {

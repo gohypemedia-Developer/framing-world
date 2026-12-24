@@ -1,7 +1,7 @@
 "use server"
 
 import { permissionErrorMessage } from "@/lib/server/dal/auth"
-import { revalidatePath } from "next/cache"
+import { revalidatePath, updateTag } from "next/cache"
 import { z } from "zod"
 
 import {
@@ -21,6 +21,7 @@ export type CollectionActionState =
     }
 
 function revalidateCollectionPaths(collectionId?: string) {
+  updateTag("catalog")
   revalidatePath("/")
   revalidatePath("/shop")
   revalidatePath("/collections")
