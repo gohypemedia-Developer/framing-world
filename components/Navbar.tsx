@@ -400,7 +400,6 @@ export function Navbar({
     pathname === "/" ||
     pathname === "/pages/premium-gold-printing" ||
     pathname === "/pages/printing-services" ||
-    pathname === "/pages/mountcuttingservice" ||
     pathname === "/pages/diasec-mounting" ||
     pathname === "/pages/about-us" ||
     pathname === "/pages/gallery"

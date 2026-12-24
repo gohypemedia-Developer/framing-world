@@ -647,34 +647,6 @@ export default async function InfoPageRoute({
   if (page.slug === "mountcuttingservice") {
     return (
       <main className="flex-1 bg-white text-black">
-        <header className="relative -mt-[52px] flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-black text-center lg:-mt-[72px] lg:min-h-[100vh]">
-          <Image
-            src="/images/pages/mountcuttingservice/hero-mount-cutting-v2.jpg"
-            alt={page.title}
-            fill
-            priority
-            quality={95}
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-black/35"
-          />
-          <div className="relative z-10 w-full px-4 py-20 sm:px-8 sm:py-24 lg:px-12 min-[1920px]:px-16 min-[2400px]:px-24">
-            <div className="mx-auto max-w-[92vw] space-y-3 sm:max-w-[680px] sm:space-y-4 lg:max-w-[780px] min-[1920px]:max-w-[960px] min-[2400px]:max-w-[1180px] min-[2400px]:space-y-6">
-              <h1 className="type-title text-[28px] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)] sm:text-[38px] lg:text-[48px] min-[1920px]:text-[56px] min-[2400px]:text-[68px]">
-                {page.title}
-              </h1>
-              {page.metaDescription ? (
-                <p className="mx-auto max-w-[640px] text-[14px] leading-[1.65] text-white/95 drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)] sm:text-[16px] sm:leading-[1.7] lg:text-[18px] min-[1920px]:max-w-[780px] min-[1920px]:text-[20px] min-[2400px]:max-w-[940px] min-[2400px]:text-[24px]">
-                  {page.metaDescription}
-                </p>
-              ) : null}
-            </div>
-          </div>
-        </header>
-
         <MountCuttingStudio />
 
         <StudioServices

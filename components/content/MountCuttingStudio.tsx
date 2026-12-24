@@ -332,7 +332,9 @@ export function MountCuttingStudio() {
       "Please share the mount and delivery charges.",
     ].join("\n")
 
+    const waUrl = `${WA_BASE}?text=${encodeURIComponent(message)}`
     setSubmittedMsg(message)
+    window.open(waUrl, "_blank", "noopener,noreferrer")
     requestAnimationFrame(() => {
       doneRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
     })
@@ -356,9 +358,9 @@ export function MountCuttingStudio() {
       <section className="w-full px-4 pt-10 pb-5 sm:px-6 lg:px-10 lg:pt-14 xl:px-14">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e3e1dd] pb-6">
           <div>
-            <h2 className="font-heading text-[28px] font-medium leading-[1.1] text-[#2c2d30] sm:text-[38px] lg:text-[44px]">
+            <h1 className="font-heading text-[28px] font-medium leading-[1.1] text-[#2c2d30] sm:text-[38px] lg:text-[44px]">
               Mount cutting, made to your size
-            </h2>
+            </h1>
             <p className="mt-2.5 max-w-[640px] text-[15px] leading-[1.55] text-[#6c6d71] sm:text-[17px]">
               Tell us the opening you need and the outer size of the mount, choose your board, and
               send us an enquiry. We&apos;ll reply with the mount and delivery charges.
