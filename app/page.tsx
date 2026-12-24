@@ -4,6 +4,7 @@ import { CollectionRail } from "@/components/collection/CollectionRail"
 
 import { HeroFrameScroll } from "@/components/home/HeroFrameScroll"
 import { CollectionCarousel } from "@/components/home/CollectionCarousel"
+import { BuildYourFrameSection } from "@/components/home/BuildYourFrameSection"
 // import { EditorialSection } from "@/components/home/EditorialSection"
 // import { ProductBannerSection } from "@/components/home/ProductBannerSection"
 import { AboutStudioSection } from "@/components/home/AboutStudioSection"
@@ -60,6 +61,7 @@ export default async function Home() {
     <main className="flex-1 bg-black">
       <HeroFrameScroll banner={banners.hero?.[0]} />
       <CollectionRail className="bg-white" />
+      <BuildYourFrameSection />
       <SplitBannerSection banners={banners.split} />
       <LaunchOfferBar />
       <ProductGridSection

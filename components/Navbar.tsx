@@ -388,7 +388,7 @@ export function Navbar({
           image: "/images/pages/mountcuttingservice/custom-mount-board-rail.jpg",
           alt: "Layered archival custom mount boards with bevel-cut window and frame corners",
           eyebrow: "Made to Measure",
-          title: "Custom Mount Board",
+          title: "Build Your Frame",
           href: "/products/custom-mount-board",
         }
       : card

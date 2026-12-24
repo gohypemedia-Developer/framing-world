@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 const FALLBACK_IMAGE = "/images/home/hero-2.webp"
 const CUSTOM_MOUNT_BOARD_FRAME = {
   id: "/products/custom-mount-board",
-  title: "Custom Mount Board",
+  title: "Build Your Frame",
   href: "/products/custom-mount-board",
   image: "/images/pages/mountcuttingservice/custom-mount-board-rail.jpg",
 }
@@ -14,7 +14,7 @@ const CUSTOM_MOUNT_BOARD_FRAME = {
 /**
  * The collections hung as framed pictures on a picture rail. Shown at the top
  * of the shop page and on the home page. One frame per collection link in the
- * site navigation, plus Custom Mount Board.
+ * site navigation, plus Build Your Frame.
  */
 export async function CollectionRail({ fallbackImage, className }: { fallbackImage?: string; className?: string }) {
   const [collections, siteContent] = await Promise.all([listPublishedCollectionsWithImages(5), getSiteContent()])
