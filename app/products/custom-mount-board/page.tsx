@@ -1,4 +1,4 @@
-import { FrameVisualizer } from "@/components/visualizer/FrameVisualizer"
+import { MountBoardCuttingServices } from "@/components/content/MountBoardCuttingServices"
 import { buildSeoMetadata, STATIC_PAGE_SEO } from "@/lib/seo/excel-seo"
 
 export const metadata = buildSeoMetadata(
@@ -8,8 +8,8 @@ export const metadata = buildSeoMetadata(
 
 export default function Page() {
   return (
-    <main className="bg-white text-black">
-      <FrameVisualizer />
+    <main className="flex-1 bg-white text-black">
+      <MountBoardCuttingServices />
     </main>
   )
 }

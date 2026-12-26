@@ -7,7 +7,7 @@ export function QuoteForm({ details = "" }: { details?: string }) {
   event.preventDefault()
   const form = new FormData(event.currentTarget)
   const text = ["Quote request", ...Array.from(form.entries()).map(([key,value]) => key + ": " + value)].join("\n")
-  window.open("https://wa.me/919810828566?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer")
+  window.open("https://wa.me/919818040566?text=" + encodeURIComponent(text), "_blank", "noopener,noreferrer")
   setOpened(true)
  }}>
  {[["name","Name","text"],["email","Email","email"],["phone","Phone","tel"],["country","Country","text"]].map(([name,label,type]) => <label key={name} className="block">{label}<input name={name} type={type} required={name !== "phone"} maxLength={254} className={field} defaultValue={name === "country" ? "India" : ""} /></label>)}

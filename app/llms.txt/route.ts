@@ -43,7 +43,7 @@ export async function GET() {
     "- Business name: Framing World",
     "- Address: D-96, Okhla Industrial Area Phase 1, New Delhi 110020, India",
     "- Phone: +91 9818040566",
-    "- WhatsApp: +91 9810828566",
+    "- WhatsApp: +91 9818040566",
     "- Email: framingworld@gmail.com",
     "- Hours: Monday to Saturday, 10am to 7pm",
     "- Founder: Mr. Kuldeep Sharma",

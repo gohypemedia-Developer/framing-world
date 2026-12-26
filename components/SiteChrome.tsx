@@ -10,7 +10,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   // The admin dashboard has its own sidebar, so it gets no store header or footer.
   const isMinimalChrome = pathname === "/dashboard" || pathname.startsWith("/dashboard/")
-  const hideFooter = isMinimalChrome || pathname === "/products/custom-mount-board"
+  const hideFooter = isMinimalChrome
 
   return (
     <>

@@ -250,7 +250,7 @@ export const DEFAULT_FOOTER_COLUMNS: FooterColumn[] = [
       { label: "Facebook", href: "https://www.facebook.com/framingworld.in" },
       { label: "YouTube", href: "https://www.youtube.com/@Framing-World" },
       { label: "X", href: "https://x.com/framingworld1" },
-      { label: "WhatsApp", href: "https://wa.me/919810828566" },
+      { label: "WhatsApp", href: "https://wa.me/919818040566" },
     ],
   },
 ]
@@ -370,7 +370,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     phoneHours: "Monday - Saturday, 10am - 7pm",
     email: "framingworld@gmail.com",
     emailResponse: "For orders, custom sizes and bulk enquiries",
-    chatLabel: "+91 9810828566",
+    chatLabel: "+91 9818040566",
     chatHours: "Monday - Saturday, 10am - 7pm",
     faqs: [
       {
@@ -437,7 +437,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
         heading: "For orders",
         lines: [
           { type: "phone", label: "", value: "+91 9818040566" },
-          { type: "whatsapp", label: "WhatsApp", value: "+91 9810828566" },
+          { type: "whatsapp", label: "WhatsApp", value: "+91 9818040566" },
         ],
       },
       { heading: "Timings", lines: [{ type: "text", label: "", value: "Monday - Saturday: 10am - 7pm" }] },

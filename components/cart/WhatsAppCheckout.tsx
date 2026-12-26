@@ -8,7 +8,7 @@ import { cartLineNotes, useCart } from "@/lib/cart-context"
 import { validatePhoneNumber, validatePinCode } from "@/lib/validations/checkout"
 
 /** Number that receives orders. */
-const WHATSAPP_NUMBER = "919810828566"
+const WHATSAPP_NUMBER = "919818040566"
 
 const priceValue = (price: string | null | undefined) => Number((price ?? "").replace(/[^\d.]/g, "")) || 0
 const formatRupees = (value: number) => `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`

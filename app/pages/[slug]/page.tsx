@@ -153,7 +153,7 @@ const HERO_VIDEOS: Record<string, string> = {
   "about-us": "/videos/about-hero.mp4",
 }
 
-const WHATSAPP_URL = "https://wa.me/919810828566"
+const WHATSAPP_URL = "https://wa.me/919818040566"
 
 function CtaButtons({ title, dark = false }: { title: string; dark?: boolean }) {
   return (

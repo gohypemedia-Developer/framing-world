@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation"
 
 /** WhatsApp number that receives contact-form messages (no backend or email server). */
-const WHATSAPP_NUMBER = "919810828566"
+const WHATSAPP_NUMBER = "919818040566"
 
 const SUBJECTS: Record<string, string> = {
   order: "Order enquiry",
